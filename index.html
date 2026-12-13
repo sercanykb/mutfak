@@ -157,7 +157,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 let P=[],PM={},BASE=[],R=[],RM={},PR={items:{}};
 const ALG={bakla:'Bakla / fava',sut:'Süt ürünleri',yumurta:'Yumurta',gluten:'Gluten (buğday)',balik:'Balık',kabuklu:'Kabuklu deniz ürünü',kuruyemis:'Kuruyemiş',yerfistigi:'Yer fıstığı',susam:'Susam',soya:'Soya',et:'Et/tavuk yemiyorum'};
-const CUIS={turk:['Türk ev yemekleri','kuru fasulye, karnıyarık, köfte'],ege:['Ege & zeytinyağlılar','imam bayıldı, taze fasulye, levrek'],akdeniz:['Akdeniz','tantuni, piyaz, salatalar'],guneydogu:['Güneydoğu & kebap','Adana, ali nazik, içli köfte'],karadeniz:['Karadeniz','mıhlama, pide, lahana çorbası'],italyan:['İtalyan','lazanya, alfredo, pizza'],asya:['Asya','Çin, Tay, Japon, Filipin'],hint:['Hint','köri, tandır tavuk'],latin:['Meksika & Latin','fajita, empanada, Jamaika'],ortadogu:['Orta Doğu & Kuzey Afrika','şakşuka, falafel, kuskus'],ingiliz:['Amerikan & İngiliz','rosto, çıtır tavuk, burger'],avrupa:['Avrupa','İspanyol, Fransız, Rus, Polonya']};
+const CUIS={turk:['Klasik Türk ev yemekleri','kuru fasulye, karnıyarık, köfte, dolma'],ege:['Ege & zeytinyağlılar','imam bayıldı, taze fasulye, levrek'],akdeniz:['Akdeniz','tantuni, piyaz, salatalar'],guneydogu:['Güneydoğu & kebap','Adana, ali nazik, içli köfte'],karadeniz:['Karadeniz','mıhlama, pide, lahana çorbası'],italyan:['İtalyan','lazanya, alfredo, pizza'],asya:['Asya','Çin, Tay, Japon, Filipin'],hint:['Hint','köri, tandır tavuk'],latin:['Meksika & Latin','fajita, empanada, Jamaika'],ortadogu:['Orta Doğu & Kuzey Afrika','şakşuka, falafel, kuskus'],ingiliz:['Amerikan & İngiliz','rosto, çıtır tavuk, burger'],avrupa:['Avrupa','İspanyol, Fransız, Rus, Polonya'],yoresel:['Geleneksel Anadolu (yöresel)','Tirit, Beyran, Hingel, Kokoşka gibi az bilinen, emek isteyen yöre tarifleri']};
 const SPICE=[['Sade','Acı ve yoğun baharat istemem'],['Hafif','Biraz pul biber, hafif baharat'],['Orta','Baharatlı ama yakmasın'],['Acı severim','Ne kadar acı o kadar iyi']];
 const ZOR={1:['Kolay','Çoğu 30-40 dk, hamur açmak, dolma doldurmak yok'],2:['Orta','Arada köfte yuvarlamak, dolma, fırın işi olabilir'],3:['Fark etmez','Mantı, el açması börek, içli köfte dahil hepsi']};
 const DIET={sporcu:['Sporcu','Yüksek protein, doyurucu porsiyonlar'],dengeli:['Sağlıklı / dengeli','Kızartma az, sebze bol, kalori makul'],rahat:['Rahat','Yediğime pek dikkat etmem, lezzet önemli']};
@@ -165,7 +165,7 @@ const MARKETS=['BİM','A101','ŞOK','Migros','CarrefourSA','Tarım Kredi','Hakma
 
 function buildRecipes(){R=[...BASE,...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true}))];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.hv=r.m.includes('s')&&!!(r.ing.yufka||(r.ing.un||0)>=40||(r.ing.lavas||0)>=60||r.kiz));R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
 function excludedProducts(st=S.set){const s=new Set(st.avoid);for(const p of P)if((p.al||[]).some(a=>st.allergies.includes(a)))s.add(p.id);return s}
-function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;const zr=r.zr||1,zl=st.zorluk||1;if(r.m==='s'?zr>(zl>=3?2:1):zr>zl)return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/(^|[^a-zçğıöşü])(bakla|fava)(?!va)|(^|[^a-zçğıöşü])ful([^a-zçğıöşü]|$)/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
+function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;if(r.c==='yoresel'&&!st.cuisines.includes('yoresel'))return false;const zr=r.zr||1,zl=st.zorluk||1;if(r.m==='s'?zr>(zl>=3?2:1):zr>zl)return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/(^|[^a-zçğıöşü])(bakla|fava)(?!va)|(^|[^a-zçğıöşü])ful([^a-zçğıöşü]|$)/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
 // profile uyum puanı: düşük = daha uygun
 function prof(r,st=S.set){let s=0;const sabah=r.m==='s';
   if(!st.cuisines.includes(r.c))s+=r.custom?0:170;
@@ -220,7 +220,7 @@ function makePlan(){
         if(used[r.id])s+=pin.has(r.id)?250:1200;
         if(m==='a'){const mc=pick.filter(p=>p.m==='a'&&RM[p.r].et).length;if(r.et)s+=mc<st.meat?-260:220}
         s+=prof(r);if(pin.has(r.id)&&!used[r.id])s-=500;if(st.cuisines.length>1&&st.cuisines.includes(r.c)&&!pick.some(p=>RM[p.r].c===r.c))s-=70;
-        s+=((r.zr||1)-1)*(m==='s'?120:45);if(m==='s'&&r.hv){s+=70;if(pick.filter(p=>p.m==='s'&&RM[p.r].hv).length>=2)s+=1000}s+=HP[r.id]||0;if(prev&&KD[prev.r]===KD[r.id])s+=230;if(kc[KD[r.id]])s+=70*kc[KD[r.id]];if(prev&&RM[prev.r].c===r.c)s+=35;
+        s+=((r.zr||1)-1)*(m==='s'?120:45);if(r.vir)s-=220;if(m==='a'&&KD[r.id]==='corba'){s+=70;if(pick.filter(p=>p.m==='a'&&KD[p.r]==='corba').length>=2)s+=700}if(m==='a'&&r.kcal<450)s+=80;if(m==='s'&&r.hv){s+=70;if(pick.filter(p=>p.m==='s'&&RM[p.r].hv).length>=2)s+=1000}s+=HP[r.id]||0;if(prev&&KD[prev.r]===KD[r.id])s+=230;if(kc[KD[r.id]])s+=70*kc[KD[r.id]];if(prev&&RM[prev.r].c===r.c)s+=35;
         s+=(Math.random()-.5)*(run?120:60);sc.push([s,r])}
       if(!sc.length){toast('Bazı ürünlerin fiyatı yok, plan eksik kalabilir');return false}
       sc.sort((a,b)=>a[0]-b[0]);const r=(sc[Math.min(sc.length-1,Math.floor(Math.random()**2*(run?4:2)))])[1];
@@ -229,7 +229,7 @@ function makePlan(){
     for(const p of pick){const a=apply(L3,RM[p.r],p.d,ppl,H,buys);c3+=a.cost;resc+=a.rescue}
     const w=wasteOf(L3,H),wv=w.reduce((s,l)=>s+l.q*l.uv,0),nu=new Set(pick.map(p=>p.r)).size,mc=pick.filter(p=>p.m==='a'&&RM[p.r].et).length;
     const missPin=[...pin].filter(id=>!pick.some(p=>p.r===id)).length;
-    const nc=new Set(pick.map(p=>RM[p.r].c)).size;const obj=Math.abs(mc-st.meat)*200+c3*.3-nc*40+wv*st.waste+Math.max(0,c3-st.budget)*3-nu*60+pick.reduce((a,p)=>a+prof(RM[p.r]),0)*.5+missPin*400+pick.reduce((a,p)=>a+(HP[p.r]||0),0)*.6-new Set(pick.map(p=>KD[p.r])).size*25;
+    const nc=new Set(pick.map(p=>RM[p.r].c)).size;const obj=Math.abs(mc-st.meat)*200+c3*.3-nc*40+wv*st.waste+Math.max(0,c3-st.budget)*3-nu*60+pick.reduce((a,p)=>a+prof(RM[p.r]),0)*.5+missPin*400+pick.reduce((a,p)=>a+(HP[p.r]||0),0)*.6-new Set(pick.map(p=>KD[p.r])).size*25-pick.filter(p=>RM[p.r].vir).length*150+pick.filter(p=>p.m==='a'&&KD[p.r]==='corba').length*60;
     if(!best||obj<best.obj)best={obj,pick,buys,cost:c3,w,wv,L:L3,resc}}
   const days=[];for(let d=0;d<H;d++)days.push({date:addD(start,d),s:best.pick.find(p=>p.d===d&&p.m==='s').r,a:best.pick.find(p=>p.d===d&&p.m==='a').r,sd:false,ad:false});
   const carry={};for(const l of best.L)if(l.q>1e-6&&l.e>=H+2)carry[l.pid]=(carry[l.pid]||0)+l.q;
@@ -279,7 +279,7 @@ $('#ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 
 
 /* ================= görsel dil: mutfak renkleri ve çizimler ================= */
-const CC={turk:['#E8492C','#F2A531'],ege:['#6B8E23','#A8C256'],akdeniz:['#1F8A8A','#5EC4C0'],guneydogu:['#B8321E','#E8763A'],karadeniz:['#2F6B5A','#5FA38A'],italyan:['#3E8E41','#E8492C'],asya:['#7B3F7A','#D0607E'],hint:['#E89A1A','#C9551E'],latin:['#D94680','#F2A531'],ortadogu:['#B07A35','#E0B36A'],ingiliz:['#3A5AA8','#6F8FD8'],avrupa:['#5B5FC7','#9A7BD8']};
+const CC={turk:['#E8492C','#F2A531'],ege:['#6B8E23','#A8C256'],akdeniz:['#1F8A8A','#5EC4C0'],guneydogu:['#B8321E','#E8763A'],karadeniz:['#2F6B5A','#5FA38A'],italyan:['#3E8E41','#E8492C'],asya:['#7B3F7A','#D0607E'],hint:['#E89A1A','#C9551E'],latin:['#D94680','#F2A531'],ortadogu:['#B07A35','#E0B36A'],ingiliz:['#3A5AA8','#6F8FD8'],avrupa:['#5B5FC7','#9A7BD8'],yoresel:['#8A5A2B','#C98B4B']};
 const grad=c=>{const[a,b]=CC[c]||CC.turk;return `linear-gradient(135deg,${a},${b})`};
 const GL={
  corba:'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4M16 7c0-2 2-2 2-4"/><path d="M7 21h10"/>',
@@ -303,11 +303,12 @@ function kind(r){const i=r.ing,k=Object.keys(i);
   if(r.m==='s')return 'kase';return 'sebze'}
 const glyph=(r,cls='g')=>`<svg class="${cls}" viewBox="0 0 24 24">${GL[kind(r)]}</svg>`;
 const IC={saat:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',ates:'<svg viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-6 1-9z"/></svg>',kas:'<svg viewBox="0 0 24 24"><path d="M6 15c0-5 4-9 8-9 2 0 3 2 3 4l-4 1 3 3c0 3-3 5-6 5H6z"/></svg>',lira:'<svg viewBox="0 0 24 24"><path d="M9 3v14c4 0 8-2 8-6M6 10l8-3M6 14l8-3"/></svg>'};
+const vpill=r=>r.vir?pill('','Viral','p-tea'):'';
 const zpill=r=>pill('',['','Kolay','Orta','Zor'][r.zr||1],['','p-oli','p-saf','p-tom'][r.zr||1]);
 const pill=(ic,t,c='')=>`<span class="pill ${c}">${IC[ic]||''}${h(t)}</span>`;
 const bandStyle=r=>r.img?`background-image:url('${h(r.img)}/medium')`:`background:${grad(r.c)}`;
 function rcard(r,extra=''){const ppl=S.set.people;
-  return `<button class="rc" data-rv="${r.id}"><div class="band ${r.img?'img':''}" style="${bandStyle(r)}">${r.img?'':glyph(r)}<span class="tagc">${h((CUIS[r.c]||['Benim'])[0])}</span></div><div class="bd">${extra}<h3>${h(r.ad)}</h3>${r.d?`<div class="ds">${h(r.d)}</div>`:''}<div class="meta">${zpill(r)}${r.sure?pill('saat',r.sure+' dk'):''}${pill('ates',r.kcal+' kcal')}${pill('kas',r.prot+' g protein','p-oli')}${r.aci?pill('','acı '+r.aci+'/3','p-tom'):''}${allowed(r)?pill('lira','~'+tl(recipeCost(r,ppl)),'p-saf'):''}</div></div></button>`}
+  return `<button class="rc" data-rv="${r.id}"><div class="band ${r.img?'img':''}" style="${bandStyle(r)}">${r.img?'':glyph(r)}<span class="tagc">${h((CUIS[r.c]||['Benim'])[0])}</span></div><div class="bd">${extra}<h3>${h(r.ad)}</h3>${r.d?`<div class="ds">${h(r.d)}</div>`:''}<div class="meta">${vpill(r)}${zpill(r)}${r.sure?pill('saat',r.sure+' dk'):''}${pill('ates',r.kcal+' kcal')}${pill('kas',r.prot+' g protein','p-oli')}${r.aci?pill('','acı '+r.aci+'/3','p-tom'):''}${allowed(r)?pill('lira','~'+tl(recipeCost(r,ppl)),'p-saf'):''}</div></div></button>`}
 
 /* ================= miktarları insan diliyle yaz ================= */
 const PW={sogan:150,domates:120,patates:200,kapya:150,biber:15,kabak:250,patlican:300,havuc:80,limon:100,salatalik:150,elma:180,mandalina:100,muz:120,pirasa:200,karnabahar:800,brokoli:400,lahana:1000,kereviz:400};
@@ -422,7 +423,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rv]
 function showRecipe(id){const r=RM[id];if(!r)return;const pin=S.set.pin.includes(id),ppl=S.set.people,ok=allowed(r);const ex=new Set(expiring().map(x=>x.it.pid));const have=new Set(S.pantry.filter(i=>i.qty>0).map(i=>i.pid));
   const ings=Object.entries(r.ing).map(([k,q])=>`<label><input type="checkbox" ${have.has(k)?'checked':''}><span class="sp">${h(PM[k]?.ad||k)}</span><span class="${ex.has(k)?'x':'mut'}">${h(fqh(k,q*ppl))}</span></label>`).join('');
   const d=dialog(`<div class="hero ${r.img?'img':''}" style="${r.img?`background-image:url('${h(r.img)}')`:`background:${grad(r.c)}`}"><button class="xbtn" data-close aria-label="Kapat">×</button>${r.img?'':glyph(r)}<h2>${h(r.ad)}</h2></div>
-  <div class="dlgp"><p style="margin-top:0;font-size:16px">${h(r.d||'')}</p><div class="meta">${pill('','  '+(CUIS[r.c]||['Benim'])[0],'p-tea')}${zpill(r)}${r.sure?pill('saat',r.sure+' dk'):''}${pill('ates',r.kcal+' kcal/kişi')}${pill('kas',r.prot+' g protein','p-oli')}${r.aci?pill('','acı '+r.aci+'/3','p-tom'):''}${r.kiz?pill('','kızartma','p-saf'):''}${pill('lira','~'+tl(recipeCost(r,ppl)),'p-saf')}</div>
+  <div class="dlgp"><p style="margin-top:0;font-size:16px">${h(r.d||'')}</p><div class="meta">${pill('','  '+(CUIS[r.c]||['Benim'])[0],'p-tea')}${vpill(r)}${zpill(r)}${r.sure?pill('saat',r.sure+' dk'):''}${pill('ates',r.kcal+' kcal/kişi')}${pill('kas',r.prot+' g protein','p-oli')}${r.aci?pill('','acı '+r.aci+'/3','p-tom'):''}${r.kiz?pill('','kızartma','p-saf'):''}${pill('lira','~'+tl(recipeCost(r,ppl)),'p-saf')}</div>
   <h3 style="margin:18px 0 4px">Malzemeler <span class="mut" style="font-weight:400;font-size:14px">${ppl} kişilik · işaretliler dolapta var</span></h3><div class="ings">${ings}</div>
   <h3 style="margin:18px 0 4px">Yapılışı</h3><ol class="steps">${(r.s||[r.t||'']).map(s=>`<li><div>${stepHtml(s,r,ppl)}</div></li>`).join('')}</ol>
   <p class="mut sm">Tuz, karabiber ve baharatlar damak zevkine göre.${r.url?` Orijinal tarif: <a href="${h(r.url)}" target="_blank" rel="noopener">${h(r.src||'kaynak')}</a>${r.yore?' · '+h(r.yore)+' yöresi':''}. Yapılış adımları ve miktarlar bu tariften uyarlanıp market ürünlerine eşlendi.`:''}</p>
@@ -488,7 +489,7 @@ const expiring=()=>S.pantry.map(it=>({it,st:stat(it)})).filter(x=>x.st.d<=S.set.
   try{PR=await fetch('data/prices.json',{cache:'no-cache'}).then(r=>r.json());localStorage.setItem('mutfak-prices',JSON.stringify(PR))}catch(e){try{PR=JSON.parse(localStorage.getItem('mutfak-prices'))||{items:{}}}catch(_){PR={items:{}}}}
   const u=PR.updated?new Date(PR.updated):null;const ds=Object.values(PR.items||{}).flat().map(o=>atD(o.at)).filter(Boolean);const dmax=ds.length?new Date(Math.max(...ds)):null;
   $('#pinfo').textContent=u?`Fiyatlar ${dmax?dmax.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihli':''} · son kontrol ${u.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${PR.loc?.label||''}`:'Fiyat dosyası yok';
-  window.__dbg=()=>({S,R,RM,makePlan,allowed});addEventListener('hashchange',route);route();
+  window.__dbg=()=>({S,R,RM,makePlan,allowed,recipeCost});addEventListener('hashchange',route);route();
   if(S.set.v!==4){openOb();if(S.set.v===3||S.set.v===2){ob=S.set.v===2?3:2;rOb()}}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
