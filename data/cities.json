@@ -1,0 +1,117 @@
+{
+ "default": "antalya",
+ "cities": [
+  {
+   "key": "antalya",
+   "label": "Antalya (Gülveren, Kepez)",
+   "lat": 36.904462,
+   "lon": 30.64089,
+   "updated": "2026-12-13T01:55:39.956Z"
+  },
+  {
+   "key": "istanbul-avrupa",
+   "label": "İstanbul Avrupa (Şişli)",
+   "lat": 41.067,
+   "lon": 28.996,
+   "updated": null
+  },
+  {
+   "key": "istanbul-anadolu",
+   "label": "İstanbul Anadolu (Kadıköy)",
+   "lat": 40.991,
+   "lon": 29.027,
+   "updated": null
+  },
+  {
+   "key": "ankara",
+   "label": "Ankara (Çankaya)",
+   "lat": 39.9208,
+   "lon": 32.8541,
+   "updated": null
+  },
+  {
+   "key": "izmir",
+   "label": "İzmir (Konak)",
+   "lat": 38.4237,
+   "lon": 27.1428,
+   "updated": null
+  },
+  {
+   "key": "bursa",
+   "label": "Bursa (Osmangazi)",
+   "lat": 40.195,
+   "lon": 29.06,
+   "updated": null
+  },
+  {
+   "key": "adana",
+   "label": "Adana (Seyhan)",
+   "lat": 37.0,
+   "lon": 35.3213,
+   "updated": null
+  },
+  {
+   "key": "konya",
+   "label": "Konya (Selçuklu)",
+   "lat": 37.8746,
+   "lon": 32.4932,
+   "updated": null
+  },
+  {
+   "key": "gaziantep",
+   "label": "Gaziantep (Şehitkamil)",
+   "lat": 37.0662,
+   "lon": 37.3833,
+   "updated": null
+  },
+  {
+   "key": "kayseri",
+   "label": "Kayseri (Kocasinan)",
+   "lat": 38.7205,
+   "lon": 35.4826,
+   "updated": null
+  },
+  {
+   "key": "mersin",
+   "label": "Mersin (Yenişehir)",
+   "lat": 36.8121,
+   "lon": 34.6415,
+   "updated": null
+  },
+  {
+   "key": "eskisehir",
+   "label": "Eskişehir (Tepebaşı)",
+   "lat": 39.7767,
+   "lon": 30.5206,
+   "updated": null
+  },
+  {
+   "key": "samsun",
+   "label": "Samsun (İlkadım)",
+   "lat": 41.2867,
+   "lon": 36.33,
+   "updated": null
+  },
+  {
+   "key": "trabzon",
+   "label": "Trabzon (Ortahisar)",
+   "lat": 41.0027,
+   "lon": 39.7168,
+   "updated": null
+  },
+  {
+   "key": "diyarbakir",
+   "label": "Diyarbakır (Kayapınar)",
+   "lat": 37.9144,
+   "lon": 40.2306,
+   "updated": null
+  },
+  {
+   "key": "denizli",
+   "label": "Denizli (Pamukkale)",
+   "lat": 37.7765,
+   "lon": 29.0864,
+   "updated": null
+  }
+ ]
+}
