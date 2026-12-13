@@ -60,7 +60,9 @@
    "label": "Adana (Seyhan)",
    "lat": 37,
    "lon": 35.3213,
-   "updated": null
+   "updated": "2026-12-13T13:41:20.648Z",
+   "ok": 82,
+   "depots": 48
   },
   {
    "key": "konya",
