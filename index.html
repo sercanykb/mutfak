@@ -150,7 +150,7 @@ const trlc=s=>String(s||'').toLocaleLowerCase('tr');
 
 /* ================= durum + kayıt (telefonun kendi hafızası) ================= */
 const KEY='mutfak-v2';
-const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{}};
+const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[]};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};S.set={...DEF.set,...S.set};S.set.buy=S.set.buy||{}}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: hafıza dolu')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -164,7 +164,7 @@ const MARKETS=['BİM','A101','ŞOK','Migros','CarrefourSA','Tarım Kredi','Hakma
 
 function buildRecipes(){R=[...BASE,...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true}))];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
 function excludedProducts(st=S.set){const s=new Set(st.avoid);for(const p of P)if((p.al||[]).some(a=>st.allergies.includes(a)))s.add(p.id);return s}
-function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/bakla|fava|\bful\b/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
+function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/(^|[^a-zçğıöşü])(bakla|fava)(?!va)|(^|[^a-zçğıöşü])ful([^a-zçğıöşü]|$)/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
 // profile uyum puanı: düşük = daha uygun
 function prof(r,st=S.set){let s=0;const sabah=r.m==='s';
   if(!st.cuisines.includes(r.c))s+=r.custom?0:170;
@@ -204,29 +204,35 @@ function makePlan(){
   const RS=R.filter(r=>r.m.includes('s')&&allowed(r)),RA=R.filter(r=>r.m.includes('a')&&allowed(r));
   if(!RS.length||!RA.length){toast('Kısıtlarına uyan yeterli tarif yok; Tarifler\'den ekle');return false}
   const fav=new Set(st.fav),pin=new Set(st.pin.filter(id=>RM[id]&&allowed(RM[id])));
+  const now=pd(start),HP={};for(const h of (S.hist||[])){const age=(now-pd(h.d))/864e5;if(age<0||age>35)continue;HP[h.r]=Math.max(HP[h.r]||0,age<=14?700:age<=28?300:100)}
+  if(S.plan)for(const d of S.plan.days)for(const m of['s','a'])if(d[m]&&!d[m+'d'])HP[d[m]]=Math.max(HP[d[m]]||0,700);
+  for(const id of pin)delete HP[id];const KD={};for(const r of R)KD[r.id]=kind(r);
   const base=startLots(start);let best=null;
   for(let run=0;run<120;run++){
-    const L=base.map(x=>({...x})),pick=[];let cost=0;const used={};
+    const L=base.map(x=>({...x})),pick=[];let cost=0;const used={};const keep=new Set(R.filter(r=>pin.has(r.id)||Math.random()<.6).map(r=>r.id));
     for(let d=0;d<H;d++)for(const m of['s','a']){
-      const cand=m==='s'?RS:RA,sc=[];
+      const cand0=m==='s'?RS:RA,cand=cand0.filter(r=>keep.has(r.id)).length>10?cand0.filter(r=>keep.has(r.id)):cand0,sc=[];
+      const prev=pick.filter(p=>p.m===m).slice(-1)[0],kc={};pick.filter(p=>p.m===m).forEach(p=>kc[KD[p.r]]=(kc[KD[p.r]]||0)+1);
       for(const r of cand){const a=apply(L.map(x=>({...x})),r,d,ppl,H,null);if(a.missing)continue;
         const room=(pick.length+1)*share-cost,cw=room>a.cost?.3:1.6;
         let s=a.cost*cw-a.rescue*1.6+a.newWaste*st.waste;
-        if(pick.some(p=>p.r===r.id&&d-p.d<3))s+=300;if(used[r.id])s+=90*used[r.id]**2;if((used[r.id]||0)>=2)s+=600;
+        if(used[r.id])s+=pin.has(r.id)?250:1200;
         if(m==='a'){const mc=pick.filter(p=>p.m==='a'&&RM[p.r].et).length;if(r.et)s+=mc<st.meat?-260:220}
         s+=prof(r);if(pin.has(r.id)&&!used[r.id])s-=500;if(st.cuisines.length>1&&st.cuisines.includes(r.c)&&!pick.some(p=>RM[p.r].c===r.c))s-=70;
-        s+=(Math.random()-.5)*(run?40:0);sc.push([s,r])}
+        s+=HP[r.id]||0;if(prev&&KD[prev.r]===KD[r.id])s+=230;if(kc[KD[r.id]])s+=70*kc[KD[r.id]];if(prev&&RM[prev.r].c===r.c)s+=35;
+        s+=(Math.random()-.5)*(run?120:60);sc.push([s,r])}
       if(!sc.length){toast('Bazı ürünlerin fiyatı yok, plan eksik kalabilir');return false}
-      sc.sort((a,b)=>a[0]-b[0]);const r=(run&&Math.random()<.25&&sc[1]?sc[1]:sc[0])[1];
+      sc.sort((a,b)=>a[0]-b[0]);const r=(sc[Math.min(sc.length-1,Math.floor(Math.random()**2*(run?4:2)))])[1];
       cost+=apply(L,r,d,ppl,H,null).cost;pick.push({d,m,r:r.id});used[r.id]=(used[r.id]||0)+1}
     const L3=base.map(x=>({...x})),buys=[];let c3=0,resc=0;
     for(const p of pick){const a=apply(L3,RM[p.r],p.d,ppl,H,buys);c3+=a.cost;resc+=a.rescue}
     const w=wasteOf(L3,H),wv=w.reduce((s,l)=>s+l.q*l.uv,0),nu=new Set(pick.map(p=>p.r)).size,mc=pick.filter(p=>p.m==='a'&&RM[p.r].et).length;
     const missPin=[...pin].filter(id=>!pick.some(p=>p.r===id)).length;
-    const nc=new Set(pick.map(p=>RM[p.r].c)).size;const obj=Math.abs(mc-st.meat)*200+c3*.3-nc*40+wv*st.waste+Math.max(0,c3-st.budget)*3-nu*28+pick.reduce((a,p)=>a+prof(RM[p.r]),0)*.5+missPin*400;
+    const nc=new Set(pick.map(p=>RM[p.r].c)).size;const obj=Math.abs(mc-st.meat)*200+c3*.3-nc*40+wv*st.waste+Math.max(0,c3-st.budget)*3-nu*60+pick.reduce((a,p)=>a+prof(RM[p.r]),0)*.5+missPin*400+pick.reduce((a,p)=>a+(HP[p.r]||0),0)*.6-new Set(pick.map(p=>KD[p.r])).size*25;
     if(!best||obj<best.obj)best={obj,pick,buys,cost:c3,w,wv,L:L3,resc}}
   const days=[];for(let d=0;d<H;d++)days.push({date:addD(start,d),s:best.pick.find(p=>p.d===d&&p.m==='s').r,a:best.pick.find(p=>p.d===d&&p.m==='a').r,sd:false,ad:false});
   const carry={};for(const l of best.L)if(l.q>1e-6&&l.e>=H+2)carry[l.pid]=(carry[l.pid]||0)+l.q;
+  S.hist=[...(S.hist||[]).filter(h=>(now-pd(h.d))/864e5<=42),...best.pick.map(p=>({r:p.r,d:addD(start,p.d)}))].slice(-200);
   S.plan={start,people:ppl,days,buys:aggBuys(best.buys),cost:best.cost,wv:best.wv,resc:best.resc,waste:best.w.map(l=>({pid:l.pid,q:l.q,src:l.src})),carry};save();return true}
 function recost(){const p=S.plan,H=7,L=startLots(p.start),buys=[];let c=0,resc=0;
   p.days.forEach((d,i)=>['s','a'].forEach(m=>{if(d[m+'d']||!RM[d[m]])return;const a=apply(L,RM[d[m]],i,p.people,H,buys);c+=a.cost;resc+=a.rescue}));
@@ -236,7 +242,7 @@ function recost(){const p=S.plan,H=7,L=startLots(p.start),buys=[];let c=0,resc=0
 let ob=0,obd=null;const OBN=6;
 function openOb(){obd=structuredClone(S.set);ob=0;$('#ob').hidden=false;rOb()}
 const tog=(arr,v)=>{const i=arr.indexOf(v);i>=0?arr.splice(i,1):arr.push(v)};
-function suggest(d,m,n){return R.filter(r=>r.m.includes(m)&&allowed(r,d)).map(r=>[prof(r,d)+recipeCost(r,d.people)*.15+Math.random()*20,r]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])}
+function suggest(d,m,n){return R.filter(r=>r.m.includes(m)&&allowed(r,d)).map(r=>[prof(r,d)+recipeCost(r,d.people)*.1+Math.random()*90,r]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])}
 function rOb(){const d=obd;let c='';
   if(ob===0)c=`<h2 style="margin-top:0">Hangi mutfakları seversin?</h2><p class="mut">İstediğin kadar seç. Seçmediklerin de arada çıkabilir ama nadiren.</p><div class="grid g2">${Object.entries(CUIS).map(([k,[t,ex]])=>`<button class="opt ${d.cuisines.includes(k)?'on':''}" data-oc="${k}" style="border-left:6px solid ${CC[k][0]}"><b>${h(t)}</b><span>${h(ex)}</span></button>`).join('')}</div>`;
   if(ob===1)c=`<h2 style="margin-top:0">Baharatla aran nasıl?</h2><div class="grid">${SPICE.map(([t,ex],i)=>`<button class="opt ${d.spice===i?'on':''}" data-os="${i}"><b>${h(t)}</b><span>${h(ex)}</span></button>`).join('')}</div>`;
@@ -413,7 +419,7 @@ function showRecipe(id){const r=RM[id];if(!r)return;const pin=S.set.pin.includes
   <div class="dlgp"><p style="margin-top:0;font-size:16px">${h(r.d||'')}</p><div class="meta">${pill('','  '+(CUIS[r.c]||['Benim'])[0],'p-tea')}${r.sure?pill('saat',r.sure+' dk'):''}${pill('ates',r.kcal+' kcal/kişi')}${pill('kas',r.prot+' g protein','p-oli')}${r.aci?pill('','acı '+r.aci+'/3','p-tom'):''}${r.kiz?pill('','kızartma','p-saf'):''}${pill('lira','~'+tl(recipeCost(r,ppl)),'p-saf')}</div>
   <h3 style="margin:18px 0 4px">Malzemeler <span class="mut" style="font-weight:400;font-size:14px">${ppl} kişilik · işaretliler dolapta var</span></h3><div class="ings">${ings}</div>
   <h3 style="margin:18px 0 4px">Yapılışı</h3><ol class="steps">${(r.s||[r.t||'']).map(s=>`<li><div>${stepHtml(s,r,ppl)}</div></li>`).join('')}</ol>
-  <p class="mut sm">Tuz, karabiber ve baharatlar damak zevkine göre.${r.src?` Kaynak: <a href="${h(r.url)}" target="_blank" rel="noopener">${h(r.src)}</a>; Türkçeye uyarlandı, malzemeler market ürünlerine eşlendi.`:''}</p>
+  <p class="mut sm">Tuz, karabiber ve baharatlar damak zevkine göre.${r.url?` Orijinal tarif: <a href="${h(r.url)}" target="_blank" rel="noopener">${h(r.src||'kaynak')}</a>${r.yore?' · '+h(r.yore)+' yöresi':''}. Yapılış adımları ve miktarlar bu tariften uyarlanıp market ürünlerine eşlendi.`:''}</p>
   ${ok?'':'<p class="sm" style="color:var(--tom)">Tercihlerine uymadığı için önerilmiyor.</p>'}
   <div class="row" style="margin-top:8px"><button class="${pin?'p':'y'}" id="rp">${pin?'Bu hafta sabit ✓':'Bu hafta mutlaka olsun'}</button><button id="rf">${S.set.fav.includes(id)?'♥ Favori':'♡ Favorilere ekle'}</button><button id="rb">${S.set.ban.includes(id)?'Önermeyi aç':'Bunu önerme'}</button>${r.custom?'<button id="re">Düzenle</button>':''}</div></div>`);
   $('#rp').onclick=()=>{const a=S.set.pin,i=a.indexOf(id);i>=0?a.splice(i,1):a.push(id);if(i<0&&!S.set.fav.includes(id))S.set.fav.push(id);save();d.close();render();toast(i>=0?'Sabitleme kaldırıldı':'Sabitlendi; planı yenileyince girer')};
@@ -472,11 +478,11 @@ const expiring=()=>S.pantry.map(it=>({it,st:stat(it)})).filter(x=>x.st.d<=S.set.
 /* ================= başlat ================= */
 (async()=>{
   try{[P,BASE]=await Promise.all([fetch('data/products.json').then(r=>r.json()),fetch('data/recipes.json').then(r=>r.json())])}catch(e){$('#view').innerHTML='<div class="empty">Veriler yüklenemedi. İnternete bağlanıp sayfayı yenile.</div>';return}
-  PM=Object.fromEntries(P.map(p=>[p.id,p]));buildRecipes();
+  PM=Object.fromEntries(P.map(p=>[p.id,p]));buildRecipes();for(const k of['fav','pin','ban'])S.set[k]=(S.set[k]||[]).filter(id=>RM[id]);if(S.plan&&S.plan.days.some(d=>!RM[d.s]||!RM[d.a]))S.plan=null;
   try{PR=await fetch('data/prices.json',{cache:'no-cache'}).then(r=>r.json());localStorage.setItem('mutfak-prices',JSON.stringify(PR))}catch(e){try{PR=JSON.parse(localStorage.getItem('mutfak-prices'))||{items:{}}}catch(_){PR={items:{}}}}
   const u=PR.updated?new Date(PR.updated):null;const ds=Object.values(PR.items||{}).flat().map(o=>atD(o.at)).filter(Boolean);const dmax=ds.length?new Date(Math.max(...ds)):null;
   $('#pinfo').textContent=u?`Fiyatlar ${dmax?dmax.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihli':''} · son kontrol ${u.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${PR.loc?.label||''}`:'Fiyat dosyası yok';
-  addEventListener('hashchange',route);route();
+  window.__dbg=()=>({S,R,RM,makePlan,allowed});addEventListener('hashchange',route);route();
   if(S.set.v!==3){openOb();if(S.set.v===2){ob=3;rOb()}}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
