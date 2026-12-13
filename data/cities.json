@@ -33,7 +33,9 @@
    "label": "Ankara (Çankaya)",
    "lat": 39.9208,
    "lon": 32.8541,
-   "updated": null
+   "updated": "2026-12-13T08:20:35.951Z",
+   "ok": 85,
+   "depots": 60
   },
   {
    "key": "izmir",
