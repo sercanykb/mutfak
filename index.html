@@ -150,7 +150,7 @@ const trlc=s=>String(s||'').toLocaleLowerCase('tr');
 
 /* ================= durum + kayıt (telefonun kendi hafızası) ================= */
 const KEY='mutfak-v2';
-const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[]};
+const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[]};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};S.set={...DEF.set,...S.set};S.set.buy=S.set.buy||{}}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: hafıza dolu')}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -200,6 +200,16 @@ function apply(L,r,day,ppl,H,buys){
   return{cost,rescue,newWaste,missing}}
 const wasteOf=(L,H)=>L.filter(l=>l.q>1e-6&&l.e<H+2);
 function aggBuys(buys){const a={};for(const b of buys){const k=b.pid+'|'+b.market+'|'+(b.loose?'L':b.pkg)+'|'+b.day;if(!a[k])a[k]={...b,n:0,pkg:b.loose?0:b.pkg,price:b.loose?0:b.price,key:k,got:false};if(b.loose){a[k].pkg+=b.pkg;a[k].price+=b.price;a[k].n=1}else a[k].n+=b.n}return Object.values(a)}
+let CITIES=[{key:'antalya',label:'Antalya (Gülveren, Kepez)',lat:36.904462,lon:30.64089}];
+async function loadPrices(){const c=S.set.city||'antalya',K='mutfak-prices-'+c;
+  try{PR=await fetch('data/prices/'+c+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});localStorage.setItem(K,JSON.stringify(PR))}
+  catch(e){try{PR=JSON.parse(localStorage.getItem(K))}catch(_){PR=null}
+    if(!PR)try{PR=await fetch('data/prices.json',{cache:'no-cache'}).then(r=>r.json());PR.fallback=true}catch(_){PR={items:{}}}}
+  const u=PR.updated?new Date(PR.updated):null;const ds=Object.values(PR.items||{}).flat().map(o=>atD(o.at)).filter(Boolean);const dmax=ds.length?new Date(Math.max(...ds)):null;
+  const lab=(CITIES.find(x=>x.key===c)||{}).label||'';
+  $('#pinfo').textContent=PR.fallback?`${lab} için fiyatlar henüz hazır değil, şimdilik Antalya fiyatları gösteriliyor`:u?`Fiyatlar ${dmax?dmax.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihli':''} · son kontrol ${u.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${PR.loc?.label||lab}`:'Fiyat dosyası yok'}
+function nearestCity(lat,lon){let b=null,bd=1e9;for(const c of CITIES){const d=(c.lat-lat)**2+((c.lon-lon)*Math.cos(lat*Math.PI/180))**2;if(d<bd){bd=d;b=c}}return b}
+const citySel=(id,v)=>`<select id="${id}">${CITIES.map(c=>`<option value="${c.key}" ${c.key===v?'selected':''}>${h(c.label)}</option>`).join('')}</select>`;
 function makePlan(){
   const st=S.set,start=today(),ppl=Math.max(1,+st.people||1),H=7,share=st.budget/14;
   const RS=R.filter(r=>r.m.includes('s')&&allowed(r)),RA=R.filter(r=>r.m.includes('a')&&allowed(r));
@@ -252,7 +262,8 @@ function rOb(){const d=obd;let c='';
    <h2 style="margin-top:22px">Mutfakta ne kadar uğraşmak istersin?</h2><p class="mut sm">Kahvaltılar her zaman basit tutulur; bu seçim akşam yemeklerini belirler.</p><div class="grid">${Object.entries(ZOR).map(([k,[t,ex]])=>`<button class="opt ${(d.zorluk||1)==k?'on':''}" data-oz="${k}"><b>${h(t)}</b><span>${h(ex)}</span></button>`).join('')}</div>`;
   if(ob===3){const ex=new Set(d.avoid);c=`<h2 style="margin-top:0">Alerjin var mı?</h2><p class="mut">Seçtiklerini içeren hiçbir tarif önerilmez, plana da girmez. Örneğin "Bakla / fava" seçersen bakla ve fava geçen tüm yemekler (ful, bakla köftesi vb.) tamamen çıkarılır; diğer baklagiller etkilenmez.</p><div class="chips" style="margin-bottom:18px">${Object.entries(ALG).map(([k,v])=>`<button class="chip al ${d.allergies.includes(k)?'on':''}" data-oa="${k}">${h(v)}</button>`).join('')}</div>
    <h3>Sevmediğin malzemeler</h3><p class="mut sm">Dokunarak işaretle.</p><div class="chips">${P.map(p=>`<button class="chip ${ex.has(p.id)?'on':''}" data-ov="${p.id}">${h(p.ad)}</button>`).join('')}</div>`}
-  if(ob===4)c=`<h2 style="margin-top:0">Evde kaç kişisiniz?</h2><div class="f2"><div class="fl"><label for="o1">Kişi sayısı</label><input id="o1" type="number" min="1" max="12" value="${d.people}"></div><div class="fl"><label for="o2">Haftalık mutfak bütçesi (₺)</label><input id="o2" type="number" inputmode="numeric" min="0" value="${d.budget}"></div></div>
+  if(ob===4)c=`<h2 style="margin-top:0">Nerede alışveriş yapıyorsun?</h2><p class="mut sm">Fiyatlar seçtiğin bölgedeki market şubelerinden çekilir.</p><div class="row" style="margin-bottom:16px"><div class="sp">${citySel('oci',d.city||'antalya')}</div><button class="s" id="ogeo" type="button">Konumumu bul</button></div>
+   <h2>Evde kaç kişisiniz?</h2><div class="f2"><div class="fl"><label for="o1">Kişi sayısı</label><input id="o1" type="number" min="1" max="12" value="${d.people}"></div><div class="fl"><label for="o2">Haftalık mutfak bütçesi (₺)</label><input id="o2" type="number" inputmode="numeric" min="0" value="${d.budget}"></div></div>
    <div class="fl"><label>Hangi marketlerden alışveriş yaparsın?</label><div class="chips">${MARKETS.map(m=>`<button class="chip ${d.markets.includes(m)?'on':''}" data-om="${h(m)}">${h(m)}</button>`).join('')}</div></div>`;
   if(ob===5){if(!obd._sg)obd._sg={s:suggest(d,'s',8).map(r=>r.id),a:suggest(d,'a',18).map(r=>r.id)};
    const card=id=>{const r=RM[id];const off=d.ban.includes(id);return `<div class="li" style="${off?'opacity:.4':''}"><div class="sp"><b>${h(r.ad)}</b><div class="mut sm">${h((CUIS[r.c]||['Benim'])[0])} · ${r.sure||'?'} dk · ${r.kcal} kcal · ${r.prot} g protein</div></div><button class="s" data-ob2="${id}">${off?'Geri al':'İstemem'}</button></div>`};
@@ -260,8 +271,9 @@ function rOb(){const d=obd;let c='';
    <div class="row"><h3 class="sp">Kahvaltı</h3><button class="s" id="obre">Başka öner</button></div><div class="card" style="margin:8px 0 14px">${obd._sg.s.map(card).join('')}</div>
    <h3>Akşam</h3><div class="card" style="margin-top:8px">${obd._sg.a.map(card).join('')}</div>`}
   $('#ob').innerHTML=`<div class="wrap"><div class="stp">${Array.from({length:OBN},(_,i)=>`<i class="${i<=ob?'on':''}"></i>`).join('')}</div>${c}<div class="row" style="margin-top:22px;position:sticky;bottom:0;background:var(--bg);padding:10px 0">${ob?'<button id="obb">Geri</button>':''}<span class="sp"></span><button class="p" id="obn">${ob===OBN-1?'Planı çıkar':'Devam'}</button></div></div>`}
-function obRead(){if(ob===2)obd.meat=Math.max(0,Math.min(7,+$('#o3').value||0));if(ob===4){obd.people=Math.max(1,Math.min(12,+$('#o1').value||1));obd.budget=Math.max(0,+$('#o2').value||0)}}
+function obRead(){if(ob===2)obd.meat=Math.max(0,Math.min(7,+$('#o3').value||0));if(ob===4){if($('#oci'))obd.city=$('#oci').value;obd.people=Math.max(1,Math.min(12,+$('#o1').value||1));obd.budget=Math.max(0,+$('#o2').value||0)}}
 $('#ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=obd,ds=b.dataset;
+  if(b.id==='ogeo'){if(!navigator.geolocation)return toast('Konum desteklenmiyor');b.textContent='Aranıyor…';navigator.geolocation.getCurrentPosition(p=>{const c=nearestCity(p.coords.latitude,p.coords.longitude);if(c){obRead();d.city=c.key;rOb();toast('En yakın bölge: '+c.label)}},()=>{b.textContent='Konumumu bul';toast('Konum alınamadı, listeden seç')},{timeout:10000});return}
   if(ds.oc){tog(d.cuisines,ds.oc);rOb()}
   else if(ds.os){d.spice=+ds.os;rOb()}
   else if(ds.od){obRead();d.diet=ds.od;rOb()}
@@ -275,7 +287,7 @@ $('#ob').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.id==='obn'){obRead();if(ob===0&&!d.cuisines.length)return toast('En az bir mutfak seç');if(ob===4&&!d.markets.length)return toast('En az bir market seç');
     if(ob<OBN-1){ob++;rOb();$('#ob').scrollTo(0,0);return}
     const sg=d._sg;delete d._sg;d.fav=[...new Set([...d.fav.filter(id=>RM[id]),...[...sg.s,...sg.a].filter(id=>!d.ban.includes(id))])];
-    S.set={...d,v:4,onboarded:true};save();$('#ob').hidden=true;makePlan();location.hash='#plan';route();toast('Planın hazır')}});
+    S.set={...d,v:4,onboarded:true};save();$('#ob').hidden=true;loadPrices().then(()=>{makePlan();location.hash='#plan';route();toast('Planın hazır')})}});
 
 
 /* ================= görsel dil: mutfak renkleri ve çizimler ================= */
@@ -388,7 +400,7 @@ function tarif(){const list=R.filter(r=>r.m.includes(tf.m)&&(!tf.z||(r.zr||1)===
 function ayar(){const st=S.set,upd=PR.updated?new Date(PR.updated):null;const pk=P.filter(p=>p.loose);
   return `<h2>Ayarlar</h2><div class="card"><div class="row"><div class="sp"><b>Zevk profilin</b><div class="mut sm">${st.cuisines.map(c=>CUIS[c]?.[0]).join(', ')} · ${SPICE[st.spice][0]} · ${DIET[st.diet][0]} · ${ZOR[st.zorluk||1][0]} tarifler · ${st.people} kişi · ${tl(st.budget)}/hafta · ${st.meat} akşam et</div>${st.allergies.length?`<div class="sm" style="margin-top:4px;color:var(--aub)">Alerji: ${st.allergies.map(a=>ALG[a]).join(', ')}</div>`:''}</div><button class="s" id="reob">Düzenle</button></div></div>
   <h2>Paketle aldıklarım</h2><div class="card"><p class="mut sm" style="margin-top:0">Tartıyla alamadığın sebze-meyveleri işaretle; plan bunları paket boyutlarına göre hesaplar.</p><div class="chips">${pk.map(p=>`<button class="chip ${st.buy[p.id]==='paket'?'on':''}" data-bk="${p.id}">${h(p.ad)}</button>`).join('')}</div></div>
-  <h2>Fiyatlar</h2><div class="card"><p style="margin-top:0" class="sm">${upd?`Son kontrol: <b>${upd.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b> · ${h(PR.loc?.label||'')} çevresinde ${Object.values(PR.depots||{}).reduce((a,b)=>a+b,0)} şube · kaynak marketfiyati.org.tr, günde 3 kez.`:'Fiyat dosyası henüz yok.'}</p>
+  <h2>Fiyatlar</h2><div class="card"><div class="fl"><label for="setcity">Alışveriş bölgen</label><div class="row"><div class="sp">${citySel('setcity',st.city||'antalya')}</div><button class="s" id="setgeo">Konumumu bul</button></div></div><p style="margin-top:0" class="sm">${upd?`Son kontrol: <b>${upd.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b> · ${PR.fallback?'Bu bölgenin fiyatları ilk güncellemeden sonra gelecek; şimdilik Antalya fiyatları.':h(PR.loc?.label||'')+' çevresinde '+Object.values(PR.depots||{}).reduce((a,b)=>a+b,0)+' şube · kaynak marketfiyati.org.tr, günde 3 kez.'}`:'Fiyat dosyası henüz yok.'}</p>
   <details><summary>Ürün ürün en ucuz fiyatlar</summary><div class="scroll"><table><thead><tr><th>Ürün</th><th>En ucuz</th><th class="num">Fiyat</th></tr></thead><tbody>${P.map(p=>{const o=opts(p.id);if(!o.length)return `<tr><td>${h(p.ad)}</td><td class="mut">yok</td><td class="num"><button class="s" data-mp="${p.id}">Gir</button></td></tr>`;const b=o.reduce((a,c)=>a.price/a.pkg<=c.price/c.pkg?a:c);return `<tr><td><b>${h(p.ad)}</b><div class="mut sm">${h(b.title||'')}</div></td><td>${h(b.market)}${b.disc?' <span class="pill p-oli">indirim</span>':''}<div class="mut sm">${fq(b.pkg,p.u)} · ${ageTxt(b)}</div></td><td class="num"><button class="s" style="background:none;padding:2px" data-mp="${p.id}">${tl(b.price)}</button></td></tr>`}).join('')}</tbody></table></div></details></div>
   <h2>Uyarı ve israf</h2><form class="card" id="sf"><div class="f2"><div class="fl"><label for="sa">Kaç gün kala uyarsın</label><input id="sa" type="number" min="0" max="10" value="${+st.alertDays}"></div><div class="fl"><label for="sw">İsrafa karşı katılık (1–6)</label><input id="sw" type="number" min="1" max="6" value="${+st.waste}"></div></div><button class="p" type="submit">Kaydet</button></form>
   <h2>Yedek</h2><div class="card"><p class="mut sm" style="margin-top:0">Veriler bu telefonda duruyor. Telefon değiştirirsen yedeği indir, yeni telefonda yükle.</p><div class="row"><button id="exp">Yedeği indir</button><label><span class="chip" style="cursor:pointer;display:inline-block">Yedeği yükle</span><input id="imp" type="file" accept="application/json" hidden></label><span class="sp"></span><button class="s" id="wipe" style="color:var(--tom)">Her şeyi sıfırla</button></div></div>`}
@@ -471,7 +483,10 @@ function editPrice(pid){const p=PM[pid];const d=dialog(`<div class="dlgp"><h3>${
   $('#xr').onclick=()=>{for(const k of Object.keys(S.manual))if(S.manual[k].pid===pid)delete S.manual[k];save();d.close();render()}}
 bind.dolap=()=>{const q=$('#dq');q.oninput=()=>{dq=q.value;const pos=q.selectionStart;render();const n=$('#dq');n.focus();n.setSelectionRange(pos,pos)}};
 bind.tarif=()=>{const q=$('#tq');q.oninput=()=>{tf.q=q.value;const pos=q.selectionStart;render();const n=$('#tq');n.focus();n.setSelectionRange(pos,pos)}};
-bind.ayar=()=>{$('#sf').onsubmit=e=>{e.preventDefault();S.set.alertDays=Math.max(0,+$('#sa').value||0);S.set.waste=Math.max(1,Math.min(6,+$('#sw').value||3));save();render();toast('Kaydedildi')};
+bind.ayar=()=>{const chg=async k=>{S.set.city=k;save();toast('Fiyatlar yükleniyor…');await loadPrices();if(S.plan)recost();render();toast('Bölge değişti: '+((CITIES.find(c=>c.key===k)||{}).label||k))};
+  $('#setcity').onchange=e=>chg(e.target.value);
+  $('#setgeo').onclick=()=>{if(!navigator.geolocation)return toast('Konum desteklenmiyor');navigator.geolocation.getCurrentPosition(p=>{const c=nearestCity(p.coords.latitude,p.coords.longitude);if(c)chg(c.key)},()=>toast('Konum alınamadı'),{timeout:10000})};
+  $('#sf').onsubmit=e=>{e.preventDefault();S.set.alertDays=Math.max(0,+$('#sa').value||0);S.set.waste=Math.max(1,Math.min(6,+$('#sw').value||3));save();render();toast('Kaydedildi')};
   $('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.set)throw 0;S={...DEF,...j,set:{...DEF.set,...j.set}};save();buildRecipes();render();toast('Yedek yüklendi')}catch(er){toast('Bu dosya okunamadı')}}};
 
 /* ================= dolap işlemleri ================= */
@@ -486,9 +501,8 @@ const expiring=()=>S.pantry.map(it=>({it,st:stat(it)})).filter(x=>x.st.d<=S.set.
 (async()=>{
   try{[P,BASE]=await Promise.all([fetch('data/products.json').then(r=>r.json()),fetch('data/recipes.json').then(r=>r.json())])}catch(e){$('#view').innerHTML='<div class="empty">Veriler yüklenemedi. İnternete bağlanıp sayfayı yenile.</div>';return}
   PM=Object.fromEntries(P.map(p=>[p.id,p]));buildRecipes();for(const k of['fav','pin','ban'])S.set[k]=(S.set[k]||[]).filter(id=>RM[id]);if(S.plan&&S.plan.days.some(d=>!RM[d.s]||!RM[d.a]))S.plan=null;
-  try{PR=await fetch('data/prices.json',{cache:'no-cache'}).then(r=>r.json());localStorage.setItem('mutfak-prices',JSON.stringify(PR))}catch(e){try{PR=JSON.parse(localStorage.getItem('mutfak-prices'))||{items:{}}}catch(_){PR={items:{}}}}
-  const u=PR.updated?new Date(PR.updated):null;const ds=Object.values(PR.items||{}).flat().map(o=>atD(o.at)).filter(Boolean);const dmax=ds.length?new Date(Math.max(...ds)):null;
-  $('#pinfo').textContent=u?`Fiyatlar ${dmax?dmax.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihli':''} · son kontrol ${u.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${PR.loc?.label||''}`:'Fiyat dosyası yok';
+  try{CITIES=(await fetch('data/cities.json',{cache:'no-cache'}).then(r=>r.json())).cities}catch(e){}
+  await loadPrices();
   window.__dbg=()=>({S,R,RM,makePlan,allowed,recipeCost});addEventListener('hashchange',route);route();
   if(S.set.v!==4){openOb();if(S.set.v===3||S.set.v===2){ob=S.set.v===2?3:2;rOb()}}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
