@@ -102,7 +102,8 @@ for (const p of products) {
     const seen = new Set();
     for (const f of arr) { if (seen.has(f.pkg)) continue; seen.add(f.pkg); out.push(f); if (seen.size >= 4) break; }
   }
-  if (!out.length && (prev[p.id] || []).some(o => !o.est)) { items[p.id] = prev[p.id].filter(o => !o.est).map(o => ({ ...o, stale: true })); console.log(p.id, 'bugün bulunamadı, önceki fiyat korundu'); }
+  const prevOk = (prev[p.id] || []).filter(o => !o.est && (!inc || inc.test(lc(o.t))) && !(exc && exc.test(lc(o.t))));
+  if (!out.length && prevOk.length) { items[p.id] = prevOk.map(o => ({ ...o, stale: true })); console.log(p.id, 'bugün bulunamadı, önceki fiyat korundu'); }
   else if (!out.length && p.est) items[p.id] = [{ m: 'Tahmini', t: 'Tahmini fiyat (yakın şubelerde listelenmiyor)', pkg: p.u === 'adet' ? 1 : 1000, p: p.est, est: true }];
   else items[p.id] = out;
   if (out.length) ok++;
