@@ -87,7 +87,9 @@
    "label": "Kayseri (Kocasinan)",
    "lat": 38.7205,
    "lon": 35.4826,
-   "updated": null
+   "updated": "2026-12-13T19:25:53.586Z",
+   "ok": 83,
+   "depots": 46
   },
   {
    "key": "mersin",
