@@ -24,7 +24,9 @@
    "label": "İstanbul Anadolu (Kadıköy)",
    "lat": 40.991,
    "lon": 29.027,
-   "updated": null
+   "updated": "2026-12-13T06:16:59.739Z",
+   "ok": 88,
+   "depots": 56
   },
   {
    "key": "ankara",
