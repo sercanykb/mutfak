@@ -69,7 +69,9 @@
    "label": "Konya (Selçuklu)",
    "lat": 37.8746,
    "lon": 32.4932,
-   "updated": null
+   "updated": "2026-12-13T15:23:15.266Z",
+   "ok": 84,
+   "depots": 49
   },
   {
    "key": "gaziantep",
