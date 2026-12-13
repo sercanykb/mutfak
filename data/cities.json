@@ -42,7 +42,9 @@
    "label": "İzmir (Konak)",
    "lat": 38.4237,
    "lon": 27.1428,
-   "updated": null
+   "updated": "2026-12-13T10:40:32.178Z",
+   "ok": 83,
+   "depots": 45
   },
   {
    "key": "bursa",
