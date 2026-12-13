@@ -111,13 +111,15 @@ function allowed(r){const ex=excludedProducts();return Object.keys(r.ing).every(
 
 /* ================= fiyatlar ================= */
 function opts(pid){
-  const all=[...(PR.items[pid]||[]).map(o=>({market:o.m,pkg:o.pkg,price:o.p,title:o.t,depot:o.d,at:o.at,disc:o.disc}))];
+  const all=[...(PR.items[pid]||[]).map(o=>({market:o.m,pkg:o.pkg,price:o.p,title:o.t,depot:o.d,at:o.at,disc:o.disc,stale:o.stale,est:o.est}))];
   for(const[k,v]of Object.entries(S.manual))if(v.pid===pid){const i=all.findIndex(o=>o.market===v.m);const o={market:v.m,pkg:v.pkg,price:v.p,title:'Elle girildi',at:v.at,manual:true};if(v.off){if(i>=0)all.splice(i,1)}else all.push(o)}
   const ok=all.filter(o=>o.price>0&&o.pkg>0),sel=ok.filter(o=>S.set.markets.includes(o.market));return sel.length?sel:ok}
 function unitVal(pid){const o=opts(pid);return o.length?Math.min(...o.map(p=>p.price/p.pkg)):0}
 function buyOpt(pid,need){const o=opts(pid);if(!o.length)return null;
   if(PM[pid].loose){const p=o.reduce((a,b)=>a.price/a.pkg<=b.price/b.pkg?a:b),q=Math.max(250,Math.ceil(need/50)*50),c=q*p.price/p.pkg;return{p:{...p,pkg:q,price:c},n:1,c,loose:true}}
   let best=null;for(const p of o){const n=Math.ceil(need/p.pkg-1e-9),c=n*p.price,left=n*p.pkg-need,sc=c+left*(p.price/p.pkg)*.35;if(!best||sc<best.sc)best={p,n,c,sc}}return best}
+const atD=s=>{const m=String(s||'').match(/(\d+)\.(\d+)\.(\d+)/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+const ageTxt=o=>{if(o.est)return '<span class="tag t-amb">tahmini</span>';if(o.manual)return 'elle';const d=atD(o.at);if(!d)return '';const g=Math.round((new Date(today())-d)/864e5);const t=g<=0?'bugün':g===1?'dün':g+' gün önce';return g>3||o.stale?`<span class="tag t-red">${t}</span>`:t};
 const recipeCost=(r,ppl)=>Object.entries(r.ing).reduce((s,[k,q])=>s+q*ppl*unitVal(k),0);
 
 /* ================= planlayıcı ================= */
@@ -223,8 +225,8 @@ function tarif(){const ex=excludedProducts(),ppl=S.set.people,fav=new Set(S.set.
   <p class="mut sm">♥ sevdiklerin planda daha sık çıkar. Tarif sayfasından "Bu hafta mutlaka olsun" diye sabitleyebilirsin.</p>`}
 function ayar(){const st=S.set,upd=PR.updated?new Date(PR.updated):null;
   return `<h2>Ayarlar</h2><div class="card"><div class="row"><div class="sp"><b>Tercihlerin</b><div class="mut sm">${st.people} kişi · ${tl(st.budget)}/hafta · ${st.meat} akşam et · ${st.allergies.length+st.avoid.length} kısıt · ${st.fav.length} favori</div></div><button class="s" id="reob">Düzenle</button></div></div>
-  <h2>Fiyatlar</h2><div class="card"><p style="margin-top:0" class="sm">${upd?`Son güncelleme: <b>${upd.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b> · ${h(PR.loc?.label||'')} çevresinde ${Object.values(PR.depots||{}).reduce((a,b)=>a+b,0)} şube. Kaynak: marketfiyati.org.tr (her sabah otomatik).`:'Fiyat dosyası henüz yok.'}</p>
-  <details><summary>Ürün ürün en ucuz fiyatlar</summary><div class="scroll"><table><thead><tr><th>Ürün</th><th>En ucuz</th><th class="num">Fiyat</th></tr></thead><tbody>${P.map(p=>{const o=opts(p.id);if(!o.length)return `<tr><td>${h(p.ad)}</td><td class="mut">yok</td><td class="num"><button class="s" data-mp="${p.id}">Gir</button></td></tr>`;const b=o.reduce((a,c)=>a.price/a.pkg<=c.price/c.pkg?a:c);return `<tr><td><b>${h(p.ad)}</b><div class="mut sm">${h(b.title||'')}</div></td><td>${h(b.market)}${b.disc?' <span class="tag t-ol">indirim</span>':''}<div class="mut sm">${fq(b.pkg,p.u)}</div></td><td class="num"><button class="s" style="background:none;padding:2px" data-mp="${p.id}">${tl(b.price)}</button></td></tr>`}).join('')}</tbody></table></div></details>
+  <h2>Fiyatlar</h2><div class="card"><p style="margin-top:0" class="sm">${upd?`Son güncelleme: <b>${upd.toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</b> · ${h(PR.loc?.label||'')} çevresinde ${Object.values(PR.depots||{}).reduce((a,b)=>a+b,0)} şube. Kaynak: marketfiyati.org.tr. Günde 3 kez (07:20, 13:40, 19:10) otomatik kontrol edilir; site şube fiyatlarını genelde öğlene doğru günceller.`:'Fiyat dosyası henüz yok.'}</p>
+  <details><summary>Ürün ürün en ucuz fiyatlar</summary><div class="scroll"><table><thead><tr><th>Ürün</th><th>En ucuz</th><th class="num">Fiyat</th></tr></thead><tbody>${P.map(p=>{const o=opts(p.id);if(!o.length)return `<tr><td>${h(p.ad)}</td><td class="mut">yok</td><td class="num"><button class="s" data-mp="${p.id}">Gir</button></td></tr>`;const b=o.reduce((a,c)=>a.price/a.pkg<=c.price/c.pkg?a:c);return `<tr><td><b>${h(p.ad)}</b><div class="mut sm">${h(b.title||'')}</div></td><td>${h(b.market)}${b.disc?' <span class="tag t-ol">indirim</span>':''}<div class="mut sm">${fq(b.pkg,p.u)} · ${ageTxt(b)}</div>${b.depot?`<div class="mut sm">${h(b.depot)}</div>`:''}</td><td class="num"><button class="s" style="background:none;padding:2px" data-mp="${p.id}">${tl(b.price)}</button></td></tr>`}).join('')}</tbody></table></div></details>
   <p class="mut sm">Fiyata dokunup elle düzeltebilirsin; elle girilen fiyat otomatik olanın yerine geçer.</p></div>
   <h2>Uyarı ve israf</h2><form class="card" id="sf"><div class="f2"><div class="fl"><label for="sa">Kaç gün kala uyarsın</label><input id="sa" type="number" min="0" max="10" value="${+st.alertDays}"></div><div class="fl"><label for="sw">İsrafa karşı katılık (1–6)</label><input id="sw" type="number" min="1" max="6" value="${+st.waste}"></div></div><button class="p" type="submit">Kaydet</button></form>
   <h2>Yedek</h2><div class="card"><p class="mut sm" style="margin-top:0">Veriler bu telefonda duruyor. Telefon değiştirirsen yedeği indir, yeni telefonda geri yükle.</p><div class="row"><button id="exp">Yedeği indir</button><label class="row" style="gap:0"><span class="chip" style="cursor:pointer">Yedeği yükle</span><input id="imp" type="file" accept="application/json" hidden></label><span class="sp"></span><button class="s" id="wipe" style="color:var(--red)">Her şeyi sıfırla</button></div></div>`}
@@ -315,7 +317,8 @@ bind.ayar=()=>{$('#sf').onsubmit=e=>{e.preventDefault();S.set.alertDays=Math.max
   try{[P,BASE]=await Promise.all([fetch('data/products.json').then(r=>r.json()),fetch('data/recipes.json').then(r=>r.json())])}catch(e){$('#view').innerHTML='<div class="empty">Veriler yüklenemedi. İnternete bağlanıp sayfayı yenile.</div>';return}
   PM=Object.fromEntries(P.map(p=>[p.id,p]));buildRecipes();
   try{PR=await fetch('data/prices.json',{cache:'no-cache'}).then(r=>r.json());localStorage.setItem('mutfak-prices',JSON.stringify(PR))}catch(e){try{PR=JSON.parse(localStorage.getItem('mutfak-prices'))||{items:{}}}catch(_){PR={items:{}}}}
-  const u=PR.updated?new Date(PR.updated):null;$('#pinfo').textContent=u?`Fiyatlar: ${u.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} · ${PR.loc?.label||''}`:'Fiyat dosyası yok; Ayarlar\'dan elle girebilirsin';
+  const u=PR.updated?new Date(PR.updated):null;const ds=Object.values(PR.items||{}).flat().map(o=>atD(o.at)).filter(Boolean);const dmax=ds.length?new Date(Math.max(...ds)):null;
+  $('#pinfo').textContent=u?`Fiyatlar ${dmax?dmax.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})+' tarihli':''} · son kontrol ${u.toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${PR.loc?.label||''}`:'Fiyat dosyası yok; Ayarlar\'dan elle girebilirsin';
   addEventListener('hashchange',route);route();
   if(!S.set.onboarded)openOb();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
