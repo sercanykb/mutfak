@@ -1026,8 +1026,8 @@
 "kuzu kuşbaşı",
 "kuzu"
 ],
-"inc": "kuzu",
-"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma|mama|köpek|kedi|döner|sucuk|salam|dana",
+"inc": "kuzu.*(kuşbaşı|but|incik|pirzola|kol|gerdan|sote|eti|külbastı|kaburga)",
+"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma|mama|köpek|kedi|döner|sucuk|salam|dana|kokoreç|dondurulmuş|işkembe",
 "al": [
 "et"
 ],
