@@ -13,14 +13,16 @@ const HEAD = {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const lc = s => String(s || '').toLocaleLowerCase('tr');
 
+let FAILS = 0;
 async function post(path, body, tries = 3) {
+  if (FAILS > 25) throw new Error('API art arda hata veriyor, şehir atlandı');
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(API + path, { method: 'POST', headers: HEAD, body: JSON.stringify(body) });
-      if (r.ok) return await r.json();
+      if (r.ok) { FAILS = 0; return await r.json(); }
       console.warn(path, 'HTTP', r.status);
     } catch (e) { console.warn(path, e.message); }
-    await sleep(1500 * (i + 1));
+    FAILS++; await sleep(3000 * (i + 1));
   }
   throw new Error('İstek başarısız: ' + path);
 }
@@ -56,6 +58,7 @@ await mkdir('data/prices', { recursive: true });
 const only = process.argv[2] ? process.argv[2].split(',') : null;
 
 async function city(L) {
+  FAILS = 0;
   const loc = { latitude: L.lat, longitude: L.lon, distance: L.distance || cfg.distance || 3 };
   const file = `data/prices/${L.key}.json`;
   const near = await post('/nearest', loc);
@@ -89,7 +92,7 @@ async function city(L) {
           found.push({ m: NAME[d.marketAdi] || d.marketAdi, t: it.title, pkg, p: d.price, d: (depotInfo[d.depotId] || {}).name || d.depotName, dist: (depotInfo[d.depotId] || {}).dist, at: d.indexTime, disc: !!d.discount });
         }
       }
-      await sleep(300);
+      await sleep(400);
       if (c.length < 25) break;
     }
     const byM = {};
@@ -118,13 +121,15 @@ async function city(L) {
   return { ok, depots: near.length };
 }
 
-// 4'lü paralel
-const list = cfg.locations.filter(l => !only || only.includes(l.key));
-const res = {};
-let i = 0;
-async function worker() { while (i < list.length) { const L = list[i++]; try { res[L.key] = await city(L); } catch (e) { console.warn('HATA', L.key, e.message); res[L.key] = { error: e.message }; } } }
-await Promise.all([worker(), worker(), worker(), worker()]);
+// Sıralı çalış (API paralel isteği engelliyor). Her çalıştırmada varsayılan + en eski güncellenen 4 şehir.
 let old = {}; try { old = Object.fromEntries(JSON.parse(await readFile('data/cities.json', 'utf8')).cities.map(c => [c.key, c])); } catch (e) {}
+const PER = +(process.env.CITIES_PER_RUN || 4);
+const others = cfg.locations.filter(l => l.key !== cfg.default).sort((a, b) => (old[a.key]?.updated || '').localeCompare(old[b.key]?.updated || ''));
+const list = only ? cfg.locations.filter(l => only.includes(l.key)) : [cfg.locations.find(l => l.key === cfg.default), ...others.slice(0, PER)];
+const res = {};
+for (const L of list) {
+  try { res[L.key] = await city(L); } catch (e) { console.warn('HATA', L.key, e.message); res[L.key] = { error: e.message }; await sleep(30000); }
+}
 const cities = cfg.locations.map(L => {
   const r = res[L.key];
   if (r && !r.error) return { key: L.key, label: L.label, lat: L.lat, lon: L.lon, updated: new Date().toISOString(), ok: r.ok, depots: r.depots };
