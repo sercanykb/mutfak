@@ -738,7 +738,7 @@
 "raf": 7,
 "q": "krema",
 "inc": "krema",
-"exc": "şanti|sprey|tatlı|pasta|fındık|kakao|çikolata|yüz|el|vücut|bitkisel",
+"exc": "şanti|sprey|tatlı|pasta|fındık|kakao|çikolata|yüz|el|vücut|bitkisel|pepsi|içecek|treats|vanilya|aroma|dondurma|kek|bisküvi|gofret|kahve|cola",
 "al": [
 "sut"
 ],
@@ -957,7 +957,7 @@
 "raf": 365,
 "q": "mısır konserve",
 "inc": "mısır",
-"exc": "patlak|cips|unu|nişasta|gevrek|yağı|koçan|haşlanmış koçan|çorba",
+"exc": "patlak|cips|unu|nişasta|gevrek|yağı|koçan|haşlanmış koçan|çorba|garnitür",
 "k": 85,
 "pr": 3,
 "est": 120
@@ -983,7 +983,7 @@
 "raf": 5,
 "q": "avokado",
 "inc": "avokado",
-"exc": "yağı|sos",
+"exc": "yağı|sos|çay|yaprak|aromalı|bitki",
 "k": 240,
 "pr": 3,
 "est": 40
@@ -1027,7 +1027,7 @@
 "kuzu"
 ],
 "inc": "kuzu",
-"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma",
+"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma|mama|köpek|kedi",
 "al": [
 "et"
 ],
@@ -1190,7 +1190,7 @@
 "raf": 180,
 "q": "hardal",
 "inc": "hardal",
-"exc": "tohum|toz|ballı hardal sos",
+"exc": "tohum|toz|ballı hardal sos|cips|aromalı|çerez",
 "k": 66,
 "pr": 4,
 "est": 150
