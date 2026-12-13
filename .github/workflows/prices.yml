@@ -1,7 +1,9 @@
 name: Fiyatları güncelle
 on:
   schedule:
-    - cron: '20 4 * * *'   # her gün 07:20 (TR)
+    - cron: '20 4 * * *'    # 07:20 (TR)
+    - cron: '40 10 * * *'   # 13:40 (TR) - marketfiyati öğlen güncelliyor
+    - cron: '10 16 * * *'   # 19:10 (TR)
   workflow_dispatch:
 permissions:
   contents: write
