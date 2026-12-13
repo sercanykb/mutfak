@@ -76,6 +76,7 @@ for (const p of products) {
       if (p.cat && lc(it.main_category) !== lc(p.cat)) continue;
       if (inc && !inc.test(t)) continue;
       if (exc && exc.test(t)) continue;
+      if (/mama|köpek|kedi|şampuan|deterjan|kozmetik/.test(t)) continue;   // gıda dışı
       const pkg = parseQty(it.title, it.refinedQuantityUnit, p.u);
       if (!pkg || pkg <= 0) continue;
       for (const d of it.productDepotInfoList || []) {
