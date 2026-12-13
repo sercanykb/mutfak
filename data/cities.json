@@ -15,7 +15,9 @@
    "label": "İstanbul Avrupa (Şişli)",
    "lat": 41.067,
    "lon": 28.996,
-   "updated": null
+   "updated": "2026-12-13T03:59:54.306Z",
+   "ok": 85,
+   "depots": 59
   },
   {
    "key": "istanbul-anadolu",
