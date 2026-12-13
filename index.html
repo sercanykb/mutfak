@@ -169,6 +169,11 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 @supports not (backdrop-filter:blur(1px)){.card,.glass,.rc,.kpi>div,nav,dialog{background:var(--card)}}
 body:not([data-v=bugun]):not([data-v=plan]) .kpi,body:not([data-v=bugun]):not([data-v=plan]) #pinfo{display:none}
 .kpi>div{padding:10px 13px}.kpi>div>b{font-size:18px}
+.card,.glass,.rc,.kpi>div,.opt,.chip,input,select,textarea{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card,.glass,.rc,.kpi>div,.opt{background:light-dark(rgba(255,255,255,.86),rgba(34,30,27,.9))}
+.chip{background:light-dark(#fff,#262220)}
+html{scroll-behavior:auto}
+body::before{animation:none}
 </style>
 </head>
 <body>
@@ -405,10 +410,10 @@ function stepHtml(t,r,ppl){return h(t).replace(/\{(\w+)\}(\s+([^\s,.;:]+))?/g,(m
 
 /* ================= görünümler ================= */
 let cur='bugun';const views={bugun,plan:vPlan,liste,dolap,tarif,ayar};
-function route(){cur=(location.hash||'#bugun').slice(1);if(!views[cur])cur='bugun';document.body.dataset.v=cur;$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));render();scrollTo(0,0)}
+function route(){cur=(location.hash||'#bugun').slice(1);if(!views[cur])cur='bugun';document.body.dataset.v=cur;$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));render();scrollTo({top:0,behavior:'instant'})}
 function header(){const st=S.set,p=S.plan;$('#hdate').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
   $('#k1').textContent=tl(st.budget);$('#k2').textContent=p?tl(p.cost):'–';$('#k3').textContent=expiring().length;$('#kbar').style.width=p?Math.min(100,p.cost/st.budget*100)+'%':'0'}
-function render(){header();const v=$('#view');v.innerHTML=views[cur]();if(render.last!==cur){v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');render.last=cur}(bind[cur]||(()=>{}))()}
+function render(){header();const v=$('#view');v.innerHTML=views[cur]();if(render.last!==cur){render.last=cur;v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');clearTimeout(render.t);render.t=setTimeout(()=>v.classList.remove('vin'),700)}(bind[cur]||(()=>{}))()}
 const slotName=m=>m==='s'?'Kahvaltı':'Akşam yemeği';
 
 function bugun(){const p=S.plan,t=today(),d=p&&p.days.find(x=>x.date===t),ex=expiring();const hh=new Date().getHours();let o=`<div class="greet">${hh<5?'İyi geceler':hh<11?'Günaydın':hh<17?'İyi günler':'İyi akşamlar'}</div><div class="mut">${p?'Haftalık planın hazır, bugün seni bunlar bekliyor.':'Bütçene göre haftalık plan çıkaralım.'}</div>`;
