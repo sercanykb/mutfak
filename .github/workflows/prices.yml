@@ -1,9 +1,7 @@
 name: Fiyatları güncelle
 on:
   schedule:
-    - cron: '20 4 * * *'    # 07:20 (TR)
-    - cron: '40 10 * * *'   # 13:40 (TR) - marketfiyati öğlen güncelliyor
-    - cron: '10 16 * * *'   # 19:10 (TR)
+    - cron: '17 * * * *'    # her saat bir şehir (sırayla, en eski güncellenen)
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,7 +9,7 @@ concurrency: prices
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
