@@ -96,7 +96,9 @@
    "label": "Mersin (Yenişehir)",
    "lat": 36.8121,
    "lon": 34.6415,
-   "updated": null
+   "updated": "2026-12-13T21:12:58.875Z",
+   "ok": 78,
+   "depots": 42
   },
   {
    "key": "eskisehir",
