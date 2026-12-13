@@ -9,7 +9,9 @@
 "exc": "bıldırcın|haşlanmış|sıvı|çikolata|kinder|sürpriz",
 "al": [
 "yumurta"
-]
+],
+"k": 72,
+"pr": 6.3
 },
 {
 "id": "sut",
@@ -22,7 +24,9 @@
 "exc": "laktozsuz|barista|aroma|kakao|çilek|muz|organik|keçi|badem|yulaf|soya|bebek|devam|kahve|vanilya|200 ?ml|180 ?ml|250 ?ml|6x",
 "al": [
 "sut"
-]
+],
+"k": 61,
+"pr": 3.2
 },
 {
 "id": "yogurt",
@@ -34,7 +38,9 @@
 "exc": "meyveli|çilek|probiyotik|süzme|içilebilir|kefir|ayran|bebek|light|keçi|labne|vanilya|kayısı|şeftali|muz|granola|protein|90 ?gr|100 ?gr|4x",
 "al": [
 "sut"
-]
+],
+"k": 61,
+"pr": 3.5
 },
 {
 "id": "peynir",
@@ -46,7 +52,9 @@
 "exc": "keçi|koyun|light|labne|lor|tost|dilim|sürülebilir|krem|üçgen|light|az yağlı",
 "al": [
 "sut"
-]
+],
+"k": 260,
+"pr": 17
 },
 {
 "id": "kasar",
@@ -58,7 +66,9 @@
 "exc": "dilim|rende|eritme|light|keçi|tost|füme|mini|sos|kurdele|çubuk",
 "al": [
 "sut"
-]
+],
+"k": 360,
+"pr": 25
 },
 {
 "id": "zeytin",
@@ -67,7 +77,9 @@
 "raf": 60,
 "q": "siyah zeytin",
 "inc": "siyah zeytin",
-"exc": "ezme|dilim|çekirdeksiz|pasta"
+"exc": "ezme|dilim|çekirdeksiz|pasta",
+"k": 260,
+"pr": 1.6
 },
 {
 "id": "tereyag",
@@ -79,7 +91,9 @@
 "exc": "sade yağ|bitkisel|margarin|ayçiçek|light|sürülebilir|kruvasan|bisküvi",
 "al": [
 "sut"
-]
+],
+"k": 717,
+"pr": 0.9
 },
 {
 "id": "bal",
@@ -88,7 +102,9 @@
 "raf": 365,
 "q": "çiçek balı",
 "inc": "\\bbal\\b|balı",
-"exc": "petek|sos|şurup|pekmez|tahin|aromalı|bal kabağı|kahvaltılık krema"
+"exc": "petek|sos|şurup|pekmez|tahin|aromalı|bal kabağı|kahvaltılık krema",
+"k": 304,
+"pr": 0.3
 },
 {
 "id": "recel",
@@ -97,7 +113,9 @@
 "raf": 120,
 "q": "reçel",
 "inc": "reçel",
-"exc": "diyet|şekersiz|light|tek kullanım|20 ?g|30 ?g"
+"exc": "diyet|şekersiz|light|tek kullanım|20 ?g|30 ?g",
+"k": 250,
+"pr": 0.4
 },
 {
 "id": "tahin",
@@ -109,7 +127,9 @@
 "exc": "helva|pekmez|kakao|set",
 "al": [
 "susam"
-]
+],
+"k": 595,
+"pr": 17
 },
 {
 "id": "pekmez",
@@ -118,7 +138,9 @@
 "raf": 180,
 "q": "üzüm pekmezi",
 "inc": "pekmez",
-"exc": "tahin|set|keçiboynuzu"
+"exc": "tahin|set|keçiboynuzu",
+"k": 290,
+"pr": 0
 },
 {
 "id": "yulaf",
@@ -130,7 +152,9 @@
 "exc": "bar|granola|içecek|süt|bisküvi|kek|kepek|gevrek|çikolata|kakao",
 "al": [
 "gluten"
-]
+],
+"k": 380,
+"pr": 13
 },
 {
 "id": "ekmek",
@@ -143,7 +167,9 @@
 "exc": "glutensiz|tost|hamburger|sandviç|kepek|tam buğday|çavdar|esmer|yöresel|köy|dilim|lavaş|pide|galeta|bayat|\\d+ ?gr",
 "al": [
 "gluten"
-]
+],
+"k": 660,
+"pr": 22
 },
 {
 "id": "lavas",
@@ -155,7 +181,9 @@
 "exc": "cips|kraker|mini",
 "al": [
 "gluten"
-]
+],
+"k": 290,
+"pr": 9
 },
 {
 "id": "sehriye",
@@ -167,7 +195,9 @@
 "exc": "tel|hazır|çorba|bardak",
 "al": [
 "gluten"
-]
+],
+"k": 360,
+"pr": 12
 },
 {
 "id": "domates",
@@ -178,7 +208,9 @@
 "q": "domates",
 "cat": "Sebze",
 "inc": "^(eko |taze )?domates( pembe)?\\b",
-"exc": "şeker|kokteyl|cherry|çeri|salkım|kurusu|salça|rende|turşu"
+"exc": "şeker|kokteyl|cherry|çeri|salkım|kurusu|salça|rende|turşu",
+"k": 18,
+"pr": 0.9
 },
 {
 "id": "salatalik",
@@ -189,7 +221,9 @@
 "q": "salatalık",
 "cat": "Sebze",
 "inc": "salatalık",
-"exc": "turşu|kornişon|mini"
+"exc": "turşu|kornişon|mini",
+"k": 15,
+"pr": 0.7
 },
 {
 "id": "biber",
@@ -200,7 +234,9 @@
 "q": "sivri biber",
 "cat": "Sebze",
 "inc": "sivri biber|çarliston|dolmalık biber|kıl biber",
-"exc": "turşu|közlenmiş|salça|kapya|toz|pul"
+"exc": "turşu|közlenmiş|salça|kapya|toz|pul",
+"k": 30,
+"pr": 1
 },
 {
 "id": "sogan",
@@ -211,7 +247,9 @@
 "q": "kuru soğan",
 "cat": "Sebze",
 "inc": "soğan",
-"exc": "yeşil|taze|mor|arpacık|halka|toz|granül|cips"
+"exc": "yeşil|taze|mor|arpacık|halka|toz|granül|cips",
+"k": 40,
+"pr": 1.1
 },
 {
 "id": "patates",
@@ -226,7 +264,9 @@
 ],
 "cat": "Sebze",
 "inc": "patates",
-"exc": "dondurulmuş|elma dilim|parmak|tatlı|cips|püre|baby|kriket"
+"exc": "dondurulmuş|elma dilim|parmak|tatlı|cips|püre|baby|kriket",
+"k": 77,
+"pr": 2
 },
 {
 "id": "sarimsak",
@@ -237,7 +277,9 @@
 "q": "sarımsak",
 "cat": "Sebze",
 "inc": "sarımsak",
-"exc": "toz|granül|ezme|sos|turşu|soyulmuş"
+"exc": "toz|granül|ezme|sos|turşu|soyulmuş",
+"k": 150,
+"pr": 6
 },
 {
 "id": "mantar",
@@ -246,7 +288,9 @@
 "raf": 4,
 "q": "kültür mantarı",
 "inc": "mantar",
-"exc": "istiridye|kestane|shiitake|konserve|sos|turşu|dondurulmuş|cips|çorba|dilimlenmiş kurutulmuş"
+"exc": "istiridye|kestane|shiitake|konserve|sos|turşu|dondurulmuş|cips|çorba|dilimlenmiş kurutulmuş",
+"k": 22,
+"pr": 3
 },
 {
 "id": "havuc",
@@ -257,7 +301,9 @@
 "q": "havuç",
 "cat": "Sebze",
 "inc": "havuç",
-"exc": "suyu|baby|rende|turşu"
+"exc": "suyu|baby|rende|turşu",
+"k": 41,
+"pr": 0.9
 },
 {
 "id": "kabak",
@@ -268,7 +314,9 @@
 "q": "kabak",
 "cat": "Sebze",
 "inc": "kabak",
-"exc": "bal kabağı|balkabağı|çekirdeği|tatlı|bal kabak"
+"exc": "bal kabağı|balkabağı|çekirdeği|tatlı|bal kabak",
+"k": 17,
+"pr": 1.2
 },
 {
 "id": "ispanak",
@@ -283,7 +331,9 @@
 "cat": "Sebze",
 "inc": "ıspanak",
 "exc": "dondurulmuş|bebek|börek|baby",
-"est": 60
+"est": 60,
+"k": 23,
+"pr": 2.9
 },
 {
 "id": "pirasa",
@@ -294,7 +344,9 @@
 "q": "pırasa",
 "cat": "Sebze",
 "inc": "pırasa",
-"exc": "dondurulmuş"
+"exc": "dondurulmuş",
+"k": 61,
+"pr": 1.5
 },
 {
 "id": "lahana",
@@ -305,7 +357,9 @@
 "q": "lahana",
 "cat": "Sebze",
 "inc": "lahana",
-"exc": "turşu|kırmızı|mor|brüksel|kara lahana|salata"
+"exc": "turşu|kırmızı|mor|brüksel|kara lahana|salata",
+"k": 25,
+"pr": 1.3
 },
 {
 "id": "karnabahar",
@@ -316,7 +370,9 @@
 "q": "karnabahar",
 "cat": "Sebze",
 "inc": "karnabahar",
-"exc": "dondurulmuş|turşu"
+"exc": "dondurulmuş|turşu",
+"k": 25,
+"pr": 1.9
 },
 {
 "id": "patlican",
@@ -327,7 +383,9 @@
 "q": "patlıcan",
 "cat": "Sebze",
 "inc": "patlıcan",
-"exc": "közlenmiş|turşu|konserve|ezme|kurusu|dondurulmuş"
+"exc": "közlenmiş|turşu|konserve|ezme|kurusu|dondurulmuş",
+"k": 25,
+"pr": 1
 },
 {
 "id": "maydanoz",
@@ -337,7 +395,9 @@
 "q": "maydanoz",
 "inc": "maydanoz",
 "exc": "kuru|toz|dondurulmuş",
-"cat": "Sebze"
+"cat": "Sebze",
+"k": 18,
+"pr": 1.5
 },
 {
 "id": "limon",
@@ -348,7 +408,9 @@
 "q": "limon",
 "cat": "Meyve",
 "inc": "limon",
-"exc": "suyu|sos|tuzu|kolonya|aromalı"
+"exc": "suyu|sos|tuzu|kolonya|aromalı",
+"k": 29,
+"pr": 1
 },
 {
 "id": "elma",
@@ -359,7 +421,9 @@
 "q": "elma",
 "cat": "Meyve",
 "inc": "elma",
-"exc": "suyu|cips|kurusu|sirkesi|püre"
+"exc": "suyu|cips|kurusu|sirkesi|püre",
+"k": 52,
+"pr": 0.3
 },
 {
 "id": "mandalina",
@@ -370,7 +434,9 @@
 "q": "mandalina",
 "cat": "Meyve",
 "inc": "mandalina",
-"exc": "suyu|aromalı"
+"exc": "suyu|aromalı",
+"k": 53,
+"pr": 0.8
 },
 {
 "id": "kiyma",
@@ -383,7 +449,9 @@
 "exc": "kuzu|tavuk|hindi|köfte|kebap|soya|dondurulmuş|piliç|kasap köfte",
 "al": [
 "et"
-]
+],
+"k": 254,
+"pr": 17
 },
 {
 "id": "kusbasi",
@@ -396,7 +464,9 @@
 "exc": "kuzu|tavuk|hindi|marine|piliç|soslu",
 "al": [
 "et"
-]
+],
+"k": 180,
+"pr": 20
 },
 {
 "id": "tavukbut",
@@ -409,7 +479,9 @@
 "exc": "marine|soslu|pane|döner|füme|hindi|kanat|kemiksiz but şiş|nugget|dondurulmuş",
 "al": [
 "et"
-]
+],
+"k": 180,
+"pr": 18
 },
 {
 "id": "tavukgogus",
@@ -422,7 +494,9 @@
 "exc": "marine|soslu|pane|döner|füme|hindi|nugget|şinitzel|çıtır|haşlanmış|dilimli|dondurulmuş",
 "al": [
 "et"
-]
+],
+"k": 120,
+"pr": 23
 },
 {
 "id": "sucuk",
@@ -434,7 +508,9 @@
 "exc": "tavuk|hindi|pişmiş|dilim|piliç|sucuklu",
 "al": [
 "et"
-]
+],
+"k": 450,
+"pr": 20
 },
 {
 "id": "pirinc",
@@ -444,7 +520,9 @@
 "q": "pirinç",
 "cat": "Bakliyat",
 "inc": "osmancık|baldo|pilavlık|pirinç",
-"exc": "basmati|jasmine|yasemin|esmer|siyah|unu|sushi|risotto|patlak|kırık"
+"exc": "basmati|jasmine|yasemin|esmer|siyah|unu|sushi|risotto|patlak|kırık",
+"k": 360,
+"pr": 7
 },
 {
 "id": "bulgur",
@@ -456,7 +534,9 @@
 "exc": "köftelik|ince|esmer|çiğ köfte",
 "al": [
 "gluten"
-]
+],
+"k": 350,
+"pr": 12
 },
 {
 "id": "makarna",
@@ -468,7 +548,9 @@
 "exc": "lazanya|erişte|mantı|glutensiz|tam buğday|sos|hazır|noodle|bardak|şehriye|tagliatelle|kepekli|bakliyat|nohut|mercimek",
 "al": [
 "gluten"
-]
+],
+"k": 360,
+"pr": 12
 },
 {
 "id": "nohut",
@@ -478,7 +560,9 @@
 "q": "nohut",
 "cat": "Bakliyat",
 "inc": "nohut",
-"exc": "haşlanmış|konserve|leblebi|unu|cips|cam"
+"exc": "haşlanmış|konserve|leblebi|unu|cips|cam",
+"k": 360,
+"pr": 19
 },
 {
 "id": "kfasulye",
@@ -488,7 +572,9 @@
 "q": "kuru fasulye",
 "cat": "Bakliyat",
 "inc": "fasulye",
-"exc": "konserve|haşlanmış|barbunya|börülce|taze|yeşil|dondurulmuş|cam"
+"exc": "konserve|haşlanmış|barbunya|börülce|taze|yeşil|dondurulmuş|cam",
+"k": 335,
+"pr": 22
 },
 {
 "id": "ymercimek",
@@ -497,7 +583,9 @@
 "raf": 365,
 "q": "yeşil mercimek",
 "inc": "yeşil mercimek",
-"exc": "haşlanmış|konserve|cam"
+"exc": "haşlanmış|konserve|cam",
+"k": 350,
+"pr": 25
 },
 {
 "id": "kmercimek",
@@ -506,7 +594,9 @@
 "raf": 365,
 "q": "kırmızı mercimek",
 "inc": "kırmızı mercimek",
-"exc": "haşlanmış|çorba|unu|cips"
+"exc": "haşlanmış|çorba|unu|cips",
+"k": 350,
+"pr": 24
 },
 {
 "id": "un",
@@ -518,7 +608,9 @@
 "exc": "mısır|pirinç|nohut|glutensiz|tam buğday|kek|krep|galeta|kepekli|irmik|çavdar|badem|hindistan|pizza|ekmeklik|börek",
 "al": [
 "gluten"
-]
+],
+"k": 360,
+"pr": 10
 },
 {
 "id": "salca",
@@ -527,7 +619,9 @@
 "raf": 60,
 "q": "biber salçası",
 "inc": "biber salçası",
-"exc": "acı"
+"exc": "acı",
+"k": 60,
+"pr": 3
 },
 {
 "id": "dsalca",
@@ -536,7 +630,9 @@
 "raf": 365,
 "q": "domates rende",
 "inc": "rende|doğranmış domates|küp domates|soyulmuş domates",
-"exc": "salça"
+"exc": "salça",
+"k": 25,
+"pr": 1
 },
 {
 "id": "yag",
@@ -545,7 +641,9 @@
 "raf": 365,
 "q": "ayçiçek yağı",
 "inc": "ayçiçek",
-"exc": "zeytin|mısır|kanola|sprey|margarin"
+"exc": "zeytin|mısır|kanola|sprey|margarin",
+"k": 820,
+"pr": 0
 },
 {
 "id": "zeytinyagi",
@@ -554,6 +652,547 @@
 "raf": 365,
 "q": "zeytinyağı",
 "inc": "zeytinyağ",
-"exc": "sabun|pomace|sprey|kozmetik|ezme|soslu"
+"exc": "sabun|pomace|sprey|kozmetik|ezme|soslu",
+"k": 820,
+"pr": 0
+},
+{
+"id": "suzme",
+"ad": "Süzme yoğurt",
+"u": "g",
+"raf": 10,
+"q": "süzme yoğurt",
+"inc": "süzme",
+"exc": "meyveli|çilek|light|keçi|labne|peynir|vanilya|protein bar",
+"al": [
+"sut"
+],
+"k": 100,
+"pr": 9,
+"est": 180
+},
+{
+"id": "lor",
+"ad": "Lor peyniri",
+"u": "g",
+"raf": 7,
+"q": "lor peyniri",
+"inc": "\\blor\\b",
+"exc": "tatlı|keçi",
+"al": [
+"sut"
+],
+"k": 90,
+"pr": 12,
+"est": 120
+},
+{
+"id": "labne",
+"ad": "Labne",
+"u": "g",
+"raf": 14,
+"q": "labne",
+"inc": "labne|krem peynir",
+"exc": "light|üçgen",
+"al": [
+"sut"
+],
+"k": 230,
+"pr": 6,
+"est": 250
+},
+{
+"id": "mozzarella",
+"ad": "Mozzarella",
+"u": "g",
+"raf": 14,
+"q": "mozzarella",
+"inc": "mozzarella",
+"exc": "light|mini|pizza",
+"al": [
+"sut"
+],
+"k": 280,
+"pr": 22,
+"est": 400
+},
+{
+"id": "parmesan",
+"ad": "Parmesan",
+"u": "g",
+"raf": 60,
+"q": "parmesan",
+"inc": "parmesan|parmigiano|grana padano",
+"exc": "sos|cips",
+"al": [
+"sut"
+],
+"k": 400,
+"pr": 35,
+"est": 1200
+},
+{
+"id": "krema",
+"ad": "Krema",
+"u": "ml",
+"raf": 7,
+"q": "krema",
+"inc": "krema",
+"exc": "şanti|sprey|tatlı|pasta|fındık|kakao|çikolata|yüz|el|vücut|bitkisel",
+"al": [
+"sut"
+],
+"k": 300,
+"pr": 2.5,
+"est": 200
+},
+{
+"id": "fistikezmesi",
+"ad": "Fıstık ezmesi",
+"u": "g",
+"raf": 180,
+"q": "fıstık ezmesi",
+"inc": "fıstık ezmesi",
+"exc": "kakao|çikolata|antep|bar",
+"al": [
+"yerfistigi"
+],
+"k": 590,
+"pr": 25,
+"est": 350
+},
+{
+"id": "ceviz",
+"ad": "Ceviz içi",
+"u": "g",
+"raf": 120,
+"q": "ceviz içi",
+"inc": "ceviz içi|ceviz",
+"exc": "kabuklu|reçel|sucuk|çikolata|kek|bisküvi",
+"al": [
+"kuruyemis"
+],
+"k": 650,
+"pr": 15,
+"est": 600
+},
+{
+"id": "badem",
+"ad": "Badem",
+"u": "g",
+"raf": 120,
+"q": "çiğ badem",
+"inc": "badem",
+"exc": "süt|ezme|çikolata|kek|bisküvi|un|sütü",
+"al": [
+"kuruyemis"
+],
+"k": 580,
+"pr": 21,
+"est": 700
+},
+{
+"id": "yufka",
+"ad": "Yufka",
+"u": "g",
+"raf": 5,
+"q": "yufka",
+"inc": "yufka",
+"exc": "baklava|kadayıf",
+"al": [
+"gluten"
+],
+"k": 290,
+"pr": 9,
+"est": 120
+},
+{
+"id": "lazanya",
+"ad": "Lazanya yaprağı",
+"u": "g",
+"raf": 365,
+"q": "lazanya",
+"inc": "lazanya",
+"exc": "sos|hazır",
+"al": [
+"gluten"
+],
+"k": 360,
+"pr": 12,
+"est": 150
+},
+{
+"id": "kuskus",
+"ad": "Kuskus",
+"u": "g",
+"raf": 365,
+"q": "kuskus",
+"inc": "kuskus",
+"exc": "salata",
+"al": [
+"gluten"
+],
+"k": 360,
+"pr": 12,
+"est": 90
+},
+{
+"id": "galeta",
+"ad": "Galeta unu",
+"u": "g",
+"raf": 180,
+"q": "galeta unu",
+"inc": "galeta",
+"exc": "",
+"al": [
+"gluten"
+],
+"k": 390,
+"pr": 13,
+"est": 100
+},
+{
+"id": "kapya",
+"ad": "Kapya/dolmalık biber",
+"u": "g",
+"raf": 7,
+"loose": 1,
+"q": [
+"kapya biber",
+"dolmalık biber"
+],
+"cat": "Sebze",
+"inc": "kapya|dolmalık|renkli biber|çarliston",
+"exc": "közlenmiş|turşu|salça|konserve",
+"k": 30,
+"pr": 1,
+"est": 90
+},
+{
+"id": "yesilsogan",
+"ad": "Yeşil soğan",
+"u": "adet",
+"raf": 5,
+"q": "yeşil soğan",
+"inc": "yeşil soğan|taze soğan",
+"exc": "kuru",
+"k": 10,
+"pr": 0.6,
+"est": 20
+},
+{
+"id": "kereviz",
+"ad": "Kereviz",
+"u": "g",
+"raf": 14,
+"loose": 1,
+"q": "kereviz",
+"cat": "Sebze",
+"inc": "kereviz",
+"exc": "turşu|salata|suyu",
+"k": 20,
+"pr": 0.8,
+"est": 50
+},
+{
+"id": "brokoli",
+"ad": "Brokoli",
+"u": "g",
+"raf": 5,
+"loose": 1,
+"q": "brokoli",
+"cat": "Sebze",
+"inc": "brokoli",
+"exc": "dondurulmuş",
+"k": 34,
+"pr": 2.8,
+"est": 90
+},
+{
+"id": "marul",
+"ad": "Marul / yeşillik",
+"u": "adet",
+"raf": 5,
+"q": [
+"marul",
+"göbek marul",
+"roka"
+],
+"cat": "Sebze",
+"inc": "marul|göbek|roka|iceberg|kıvırcık",
+"exc": "",
+"k": 40,
+"pr": 3,
+"est": 35
+},
+{
+"id": "tazefasulye",
+"ad": "Taze fasulye",
+"u": "g",
+"raf": 5,
+"loose": 1,
+"q": "taze fasulye",
+"inc": "taze fasulye|ayşe kadın|çalı fasulye|fasulye",
+"exc": "kuru|konserve|barbunya|haşlanmış|börülce",
+"k": 31,
+"pr": 1.8,
+"est": 120
+},
+{
+"id": "bezelye",
+"ad": "Bezelye (dondurulmuş)",
+"u": "g",
+"raf": 180,
+"q": "bezelye",
+"inc": "bezelye",
+"exc": "konserve|garnitür|unu",
+"k": 80,
+"pr": 5,
+"est": 120
+},
+{
+"id": "misir",
+"ad": "Mısır konservesi",
+"u": "g",
+"raf": 365,
+"q": "mısır konserve",
+"inc": "mısır",
+"exc": "patlak|cips|unu|nişasta|gevrek|yağı|koçan|haşlanmış koçan|çorba",
+"k": 85,
+"pr": 3,
+"est": 120
+},
+{
+"id": "balkabagi",
+"ad": "Bal kabağı",
+"u": "g",
+"raf": 14,
+"loose": 1,
+"q": "bal kabağı",
+"cat": "Sebze",
+"inc": "bal ?kabağ",
+"exc": "tatlı|çekirdek",
+"k": 26,
+"pr": 1,
+"est": 40
+},
+{
+"id": "avokado",
+"ad": "Avokado",
+"u": "adet",
+"raf": 5,
+"q": "avokado",
+"inc": "avokado",
+"exc": "yağı|sos",
+"k": 240,
+"pr": 3,
+"est": 40
+},
+{
+"id": "zencefil",
+"ad": "Taze zencefil",
+"u": "g",
+"raf": 21,
+"loose": 1,
+"q": "zencefil",
+"cat": "Sebze",
+"inc": "zencefil",
+"exc": "toz|çay|şeker",
+"k": 80,
+"pr": 1.8,
+"est": 200
+},
+{
+"id": "muz",
+"ad": "Muz",
+"u": "g",
+"raf": 5,
+"loose": 1,
+"q": "muz",
+"cat": "Meyve",
+"inc": "\\bmuz\\b",
+"exc": "aromalı|cips|kurusu|süt",
+"k": 89,
+"pr": 1.1,
+"est": 80
+},
+{
+"id": "kuzu",
+"ad": "Kuzu eti",
+"u": "g",
+"raf": 90,
+"fz": 1,
+"q": [
+"kuzu kuşbaşı",
+"kuzu"
+],
+"inc": "kuzu",
+"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma",
+"al": [
+"et"
+],
+"k": 230,
+"pr": 17,
+"est": 900
+},
+{
+"id": "tavukkanat",
+"ad": "Piliç kanat",
+"u": "g",
+"raf": 90,
+"fz": 1,
+"q": "piliç kanat",
+"inc": "kanat",
+"exc": "soslu|marine|pane|dondurulmuş",
+"al": [
+"et"
+],
+"k": 200,
+"pr": 18,
+"est": 220
+},
+{
+"id": "balik",
+"ad": "Balık (levrek/çipura)",
+"u": "g",
+"raf": 2,
+"fz": 1,
+"q": [
+"çipura",
+"levrek"
+],
+"inc": "çipura|levrek",
+"exc": "füme|konserve|dondurulmuş",
+"al": [
+"balik"
+],
+"k": 110,
+"pr": 20,
+"est": 400
+},
+{
+"id": "somon",
+"ad": "Somon",
+"u": "g",
+"raf": 2,
+"fz": 1,
+"q": "somon",
+"inc": "somon",
+"exc": "füme|konserve|sos|salam",
+"al": [
+"balik"
+],
+"k": 200,
+"pr": 20,
+"est": 900
+},
+{
+"id": "karides",
+"ad": "Karides",
+"u": "g",
+"raf": 90,
+"fz": 1,
+"q": "karides",
+"inc": "karides",
+"exc": "cips|sos|kraker",
+"al": [
+"kabuklu"
+],
+"k": 85,
+"pr": 18,
+"est": 900
+},
+{
+"id": "tonbaligi",
+"ad": "Ton balığı (konserve)",
+"u": "g",
+"raf": 365,
+"q": "ton balığı",
+"inc": "ton balığı",
+"exc": "salata|sandviç|soslu|mısırlı",
+"al": [
+"balik"
+],
+"k": 190,
+"pr": 26,
+"est": 700
+},
+{
+"id": "domsalca",
+"ad": "Domates salçası",
+"u": "g",
+"raf": 60,
+"q": "domates salçası",
+"inc": "domates salçası",
+"exc": "biber",
+"k": 82,
+"pr": 4,
+"est": 130
+},
+{
+"id": "hcsut",
+"ad": "Hindistan cevizi sütü",
+"u": "ml",
+"raf": 5,
+"q": "hindistan cevizi sütü",
+"inc": "hindistan cevizi sütü|coconut milk|hindistan cevizi kreması",
+"exc": "içecek|aromalı|yoğurt",
+"k": 200,
+"pr": 2,
+"est": 300
+},
+{
+"id": "soya",
+"ad": "Soya sosu",
+"u": "ml",
+"raf": 365,
+"q": "soya sosu",
+"inc": "soya sos",
+"exc": "",
+"al": [
+"soya"
+],
+"k": 55,
+"pr": 8,
+"est": 400
+},
+{
+"id": "ketcap",
+"ad": "Ketçap",
+"u": "g",
+"raf": 90,
+"q": "ketçap",
+"inc": "ketçap",
+"exc": "mayonez|set|acılı|barbekü",
+"k": 110,
+"pr": 1,
+"est": 120
+},
+{
+"id": "mayonez",
+"ad": "Mayonez",
+"u": "g",
+"raf": 90,
+"q": "mayonez",
+"inc": "mayonez",
+"exc": "ketçap|set|sarımsaklı|acılı",
+"al": [
+"yumurta"
+],
+"k": 680,
+"pr": 1,
+"est": 200
+},
+{
+"id": "hardal",
+"ad": "Hardal",
+"u": "g",
+"raf": 180,
+"q": "hardal",
+"inc": "hardal",
+"exc": "tohum|toz|ballı hardal sos",
+"k": 66,
+"pr": 4,
+"est": 150
 }
 ]
