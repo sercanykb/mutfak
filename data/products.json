@@ -1027,7 +1027,7 @@
 "kuzu"
 ],
 "inc": "kuzu",
-"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma|mama|köpek|kedi",
+"exc": "kıyma|köfte|ciğer|kelle|marine|kavurma|mama|köpek|kedi|döner|sucuk|salam|dana",
 "al": [
 "et"
 ],
@@ -1190,7 +1190,7 @@
 "raf": 180,
 "q": "hardal",
 "inc": "hardal",
-"exc": "tohum|toz|ballı hardal sos|cips|aromalı|çerez",
+"exc": "tohum|toz|ballı hardal sos|cips|aromalı|çerez|bbq|sriracha|çeşitleri",
 "k": 66,
 "pr": 4,
 "est": 150
