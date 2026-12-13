@@ -1,0 +1,24 @@
+name: Fiyatları güncelle
+on:
+  schedule:
+    - cron: '20 4 * * *'   # her gün 07:20 (TR)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: prices
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scraper/fetch-prices.mjs
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "fiyat-botu"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/prices.json
+          git diff --cached --quiet || (git commit -m "Fiyatlar $(date -u +%F)" && git push)
