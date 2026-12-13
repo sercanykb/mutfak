@@ -73,10 +73,10 @@ async function city(L) {
   for (const p of products) {
     const inc = p.inc ? new RegExp(p.inc, 'iu') : null, exc = p.exc ? new RegExp(p.exc, 'iu') : null;
     const found = [];
-    for (const kw of [].concat(p.q)) for (let page = 0; page < 3; page++) {
+    for (const kw of [].concat(p.q)) for (let page = 0; page < 2; page++) {
       let j;
       try { j = await post('/search', { keywords: kw, pages: page, size: 25, ...loc, depots }); }
-      catch (e) { console.warn(L.key, p.id, e.message); break; }
+      catch (e) { if (/art arda/.test(e.message)) throw e; console.warn(L.key, p.id, e.message); break; }
       const c = j.content || [];
       for (const it of c) {
         const t = lc(it.title);
@@ -123,9 +123,9 @@ async function city(L) {
 
 // Sıralı çalış (API paralel isteği engelliyor). Her çalıştırmada varsayılan + en eski güncellenen 4 şehir.
 let old = {}; try { old = Object.fromEntries(JSON.parse(await readFile('data/cities.json', 'utf8')).cities.map(c => [c.key, c])); } catch (e) {}
-const PER = +(process.env.CITIES_PER_RUN || 4);
-const others = cfg.locations.filter(l => l.key !== cfg.default).sort((a, b) => (old[a.key]?.updated || '').localeCompare(old[b.key]?.updated || ''));
-const list = only ? cfg.locations.filter(l => only.includes(l.key)) : [cfg.locations.find(l => l.key === cfg.default), ...others.slice(0, PER)];
+const PER = +(process.env.CITIES_PER_RUN || 1);
+const others = cfg.locations.slice().sort((a, b) => (old[a.key]?.updated || '').localeCompare(old[b.key]?.updated || ''));
+const list = only ? cfg.locations.filter(l => only.includes(l.key)) : others.slice(0, PER);
 const res = {};
 for (const L of list) {
   try { res[L.key] = await city(L); } catch (e) { console.warn('HATA', L.key, e.message); res[L.key] = { error: e.message }; await sleep(30000); }
