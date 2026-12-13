@@ -1194,5 +1194,23 @@
 "k": 66,
 "pr": 4,
 "est": 150
+},
+{
+"id": "bakla",
+"ad": "Bakla",
+"u": "g",
+"raf": 4,
+"q": [
+"bakla",
+"iç bakla"
+],
+"inc": "bakla",
+"exc": "kuru|konserve|ezme",
+"al": [
+"bakla"
+],
+"k": 88,
+"pr": 8,
+"est": 120
 }
 ]
