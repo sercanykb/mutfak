@@ -78,7 +78,9 @@
    "label": "Gaziantep (Şehitkamil)",
    "lat": 37.0662,
    "lon": 37.3833,
-   "updated": null
+   "updated": "2026-12-13T17:22:32.754Z",
+   "ok": 85,
+   "depots": 39
   },
   {
    "key": "kayseri",
