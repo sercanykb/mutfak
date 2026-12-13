@@ -57,14 +57,18 @@ const depots = near.map(d => d.id);
 const depotInfo = Object.fromEntries(near.map(d => [d.id, { name: d.sellerName, dist: Math.round(d.distance || 0) }]));
 console.log('Şube:', near.length, [...new Set(near.map(d => d.marketName))].join(', '));
 
+let prev = {};
+try { prev = JSON.parse(await readFile('data/prices.json', 'utf8')).items || {}; } catch (e) {}
+const atDate = s => { const m = String(s || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? new Date(+m[3], m[2] - 1, +m[1]) : null; };
+const MAXAGE = 7 * 864e5;
 const items = {};
 let ok = 0;
 for (const p of products) {
   const inc = p.inc ? new RegExp(p.inc, 'iu') : null, exc = p.exc ? new RegExp(p.exc, 'iu') : null;
   const found = [];
-  for (let page = 0; page < 3; page++) {
+  for (const kw of [].concat(p.q)) for (let page = 0; page < 3; page++) {
     let j;
-    try { j = await post('/search', { keywords: p.q, pages: page, size: 25, ...loc, depots }); }
+    try { j = await post('/search', { keywords: kw, pages: page, size: 25, ...loc, depots }); }
     catch (e) { console.warn(p.id, e.message); break; }
     const c = j.content || [];
     for (const it of c) {
@@ -76,6 +80,7 @@ for (const p of products) {
       if (!pkg || pkg <= 0) continue;
       for (const d of it.productDepotInfoList || []) {
         if (!(d.price > 0)) continue;
+        const dt = atDate(d.indexTime); if (dt && Date.now() - dt > MAXAGE) continue;   // 7 günden eski şube fiyatını alma
         found.push({ m: NAME[d.marketAdi] || d.marketAdi, t: it.title, pkg, p: d.price, d: (depotInfo[d.depotId] || {}).name || d.depotName, dist: (depotInfo[d.depotId] || {}).dist, at: d.indexTime, disc: !!d.discount });
       }
     }
@@ -96,7 +101,9 @@ for (const p of products) {
     const seen = new Set();
     for (const f of arr) { if (seen.has(f.pkg)) continue; seen.add(f.pkg); out.push(f); if (seen.size >= 4) break; }
   }
-  items[p.id] = out;
+  if (!out.length && (prev[p.id] || []).some(o => !o.est)) { items[p.id] = prev[p.id].filter(o => !o.est).map(o => ({ ...o, stale: true })); console.log(p.id, 'bugün bulunamadı, önceki fiyat korundu'); }
+  else if (!out.length && p.est) items[p.id] = [{ m: 'Tahmini', t: 'Tahmini fiyat (yakın şubelerde listelenmiyor)', pkg: p.u === 'adet' ? 1 : 1000, p: p.est, est: true }];
+  else items[p.id] = out;
   if (out.length) ok++;
   console.log(p.id.padEnd(12), out.length ? out.length + ' seçenek, en ucuz ' + Math.min(...out.map(o => o.p / o.pkg * (p.u === 'adet' ? 1 : 1000))).toFixed(2) + ' TL/' + (p.u === 'adet' ? 'adet' : p.u === 'g' ? 'kg' : 'L') : 'BULUNAMADI');
 }
