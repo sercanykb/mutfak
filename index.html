@@ -162,7 +162,7 @@ const SPICE=[['Sade','Acı ve yoğun baharat istemem'],['Hafif','Biraz pul biber
 const DIET={sporcu:['Sporcu','Yüksek protein, doyurucu porsiyonlar'],dengeli:['Sağlıklı / dengeli','Kızartma az, sebze bol, kalori makul'],rahat:['Rahat','Yediğime pek dikkat etmem, lezzet önemli']};
 const MARKETS=['BİM','A101','ŞOK','Migros','CarrefourSA','Tarım Kredi','Hakmar'];
 
-function buildRecipes(){R=[...BASE,...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true}))];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
+function buildRecipes(){R=[...BASE,...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true}))];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.hv=r.m.includes('s')&&!!(r.ing.yufka||(r.ing.un||0)>=40||(r.ing.lavas||0)>=60||r.kiz));R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
 function excludedProducts(st=S.set){const s=new Set(st.avoid);for(const p of P)if((p.al||[]).some(a=>st.allergies.includes(a)))s.add(p.id);return s}
 function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/(^|[^a-zçğıöşü])(bakla|fava)(?!va)|(^|[^a-zçğıöşü])ful([^a-zçğıöşü]|$)/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
 // profile uyum puanı: düşük = daha uygun
@@ -219,7 +219,7 @@ function makePlan(){
         if(used[r.id])s+=pin.has(r.id)?250:1200;
         if(m==='a'){const mc=pick.filter(p=>p.m==='a'&&RM[p.r].et).length;if(r.et)s+=mc<st.meat?-260:220}
         s+=prof(r);if(pin.has(r.id)&&!used[r.id])s-=500;if(st.cuisines.length>1&&st.cuisines.includes(r.c)&&!pick.some(p=>RM[p.r].c===r.c))s-=70;
-        s+=HP[r.id]||0;if(prev&&KD[prev.r]===KD[r.id])s+=230;if(kc[KD[r.id]])s+=70*kc[KD[r.id]];if(prev&&RM[prev.r].c===r.c)s+=35;
+        if(m==='s'&&r.hv){s+=70;if(pick.filter(p=>p.m==='s'&&RM[p.r].hv).length>=2)s+=1000}s+=HP[r.id]||0;if(prev&&KD[prev.r]===KD[r.id])s+=230;if(kc[KD[r.id]])s+=70*kc[KD[r.id]];if(prev&&RM[prev.r].c===r.c)s+=35;
         s+=(Math.random()-.5)*(run?120:60);sc.push([s,r])}
       if(!sc.length){toast('Bazı ürünlerin fiyatı yok, plan eksik kalabilir');return false}
       sc.sort((a,b)=>a[0]-b[0]);const r=(sc[Math.min(sc.length-1,Math.floor(Math.random()**2*(run?4:2)))])[1];
