@@ -141,7 +141,9 @@
    "label": "Denizli (Pamukkale)",
    "lat": 37.7765,
    "lon": 29.0864,
-   "updated": null
+   "updated": "2026-12-14T06:02:23.445Z",
+   "ok": 86,
+   "depots": 44
   }
  ]
 }
