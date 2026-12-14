@@ -775,6 +775,18 @@ function askMeals(){const d=dialog(`<div class="dlgp"><h3>Öğle yemeğini de pl
   d.onclick=e=>{const b=e.target.closest('[data-am]');if(!b)return;d.onclick=null;d.close();setMeals(+b.dataset.am)};
   d.addEventListener('close',()=>{if(!S.set.mealsAsked){S.set.mealsAsked=true;save()}},{once:true})}
 
+/* ================= Android uygulamasında bildirim ================= */
+async function notifSync(){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!LN||!P.length)return;
+  try{let pm=await LN.checkPermissions();if(pm.display==='prompt'||pm.display==='prompt-with-rationale')pm=await LN.requestPermissions();if(pm.display!=='granted')return;
+    const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+    const out=[],now=Date.now(),ad=+S.set.alertDays||2;
+    for(let k=0;k<14;k++){const day=addD(today(),k),at=pd(day);at.setHours(10,0,0,0);if(at.getTime()<=now+60000)continue;
+      const its=S.pantry.filter(it=>it.qty>0&&it.exp).map(it=>({it,d:diff(it.exp,day)})).filter(x=>x.d>=0&&x.d<=ad).sort((a,b)=>a.d-b.d);
+      if(its.length)out.push({id:100+k,title:its.length===1?its[0].it.name+(its[0].d?' '+its[0].d+' gün içinde bozulacak':' bugün son gün'):its.length+' ürün bozulmak üzere',body:its.slice(0,5).map(x=>x.it.name+(x.d?' ('+x.d+' gün)':' (bugün)')).join(', ')+' · plana bak',schedule:{at,allowWhileIdle:true}});
+      if(S.plan){const pd0=S.plan.days.find(x=>x.date===addD(day,1));const r=pd0&&RM[pd0.a];if(r&&(Object.keys(r.ing).some(q=>['nohut','kfasulye'].includes(q))||Object.keys(r.ing).some(q=>PM[q]&&PM[q].fz))){const ev=pd(day);ev.setHours(20,30,0,0);if(ev.getTime()>now+60000)out.push({id:200+k,title:'Yarın akşam: '+r.ad,body:Object.keys(r.ing).some(q=>['nohut','kfasulye'].includes(q))?'Bakliyatı bu akşam ıslatmayı unutma':'Eti dondurucudan buzdolabına al',schedule:{at:ev,allowWhileIdle:true}})}}}
+    if(out.length)await LN.schedule({notifications:out})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)notifSync()});
+
 /* ================= başlat ================= */
 (async()=>{
   try{[P,BASE]=await Promise.all([fetch('data/products.json').then(r=>r.json()),fetch('data/recipes.json').then(r=>r.json())])}catch(e){$('#view').innerHTML='<div class="empty">Veriler yüklenemedi. İnternete bağlanıp sayfayı yenile.</div>';return}
@@ -784,6 +796,7 @@ function askMeals(){const d=dialog(`<div class="dlgp"><h3>Öğle yemeğini de pl
   window.__dbg=()=>({S,R,RM,makePlan,allowed,recipeCost});addEventListener('hashchange',route);route();
   if(S.set.v!==4){openOb();if(S.set.v===3||S.set.v===2){ob=S.set.v===2?3:2;rOb()}}else if(!S.set.mealsAsked)setTimeout(askMeals,400);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  setTimeout(notifSync,1500);
 })();
 }
 </script>
