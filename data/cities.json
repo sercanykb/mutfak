@@ -132,7 +132,9 @@
    "label": "Diyarbakır (Kayapınar)",
    "lat": 37.9144,
    "lon": 40.2306,
-   "updated": null
+   "updated": "2026-12-14T03:51:35.209Z",
+   "ok": 82,
+   "depots": 37
   },
   {
    "key": "denizli",
