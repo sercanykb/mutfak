@@ -11,8 +11,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <title>Mutfak</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#F6F3EE,#0E100F);--ink:light-dark(#1F1611,#F7EFE8);--mut:light-dark(#76665B,#B4A497);
@@ -405,28 +403,250 @@ button.lnk{background:none;box-shadow:none;min-height:0;padding:0;color:var(--ac
 .tek span{font-size:13px;font-weight:600}.tek b{font-size:17px}.tek small{font-size:11.5px;opacity:.7}
 .tek.on{border-color:var(--acc,#1F4D3B);box-shadow:0 0 0 1.5px var(--acc,#1F4D3B) inset}
 .rg{color:var(--acc,#1F4D3B);font-weight:600}
+/* ====== tasarım v5 · domates, kapsül, cam ====== */
+@font-face{font-family:Urbanist;src:url(urbanist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF}
+@font-face{font-family:Urbanist;src:url(urbanist-latin-ext.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root,:root[data-theme]{color-scheme:light only;
+--paper:#FFFFFF;--card:#F5F3F2;--well:#F5F3F2;--ink:#17171B;--ink2:#3E3B42;--mut:#6E6A71;--line:#EEEAE8;--line2:#E2DDDA;
+--acc:#D24318;--acc2:#B93913;--accbg:#FFE9E0;--brand:#F2603A;--brand2:#FF8A5C;--green:#1E8A5F;--greenbg:#E2F3EA;
+--serif:Urbanist,-apple-system,system-ui,sans-serif;--sans:Urbanist,-apple-system,system-ui,sans-serif;
+--bg:var(--paper);--glass:var(--card);--glass2:var(--card);--gline:var(--line);--soft:var(--well);
+--tom:var(--acc);--tomd:var(--acc2);--tombg:var(--accbg);--saf:#B86A0E;--safbg:#FFF1DC;--oli:#1E8A5F;--olibg:#E2F3EA;--aub:#5D4A86;--aubbg:#EEEAF6;--tea:#1E7A72;--teabg:#E0F1EF;--red:#C9341F;--redbg:#FDE6E1;
+--sh:none;--sh2:0 18px 40px -16px rgba(90,30,10,.35);--r:28px;--ease:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);font-size:15.5px;font-weight:500;line-height:1.45;background:var(--paper);color:var(--ink);padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+::selection{background:var(--accbg);color:var(--acc2)}
+h1,h2,h3{font-family:var(--sans)}
+h2{font-family:var(--sans);font-size:21px;font-weight:800;letter-spacing:-.015em;line-height:1.15;margin:28px 0 12px}
+h3{font-size:16.5px;font-weight:700}
+b{font-weight:700}
+a{color:var(--acc);font-weight:700}
+.mut{color:var(--mut)}
+.sm{font-size:13.5px}
+.tn,.sv b,.q,.fp{font-variant-numeric:tabular-nums}
+/* butonlar: kapsül */
+button{font-family:var(--sans);border-radius:999px;font-weight:700;font-size:15px;background:var(--well);color:var(--ink);box-shadow:none;border:0;min-height:46px;padding:0 18px;transition:transform .16s var(--ease),background .2s}
+@media (hover:hover) and (pointer:fine){button:hover{background:#ECE8E6}button.p:hover{background:var(--acc2)}}
+button:active{transform:scale(.97)}
+button.p{background:var(--acc);color:#fff;box-shadow:0 10px 22px -10px rgba(210,67,24,.75)}
+button.g{background:var(--accbg);color:var(--acc2)}
+button.y{background:var(--safbg);color:#8A4F08}
+button.s{min-height:36px;padding:0 14px;font-size:13.5px;border-radius:999px}
+button.lnk{background:none;min-height:0;padding:0;color:var(--acc);font-size:13.5px;box-shadow:none}
+input,select,textarea{font-family:var(--sans);font-size:16px;font-weight:500;background:var(--well);border:1.5px solid transparent;border-radius:18px;min-height:48px;padding:10px 16px;color:var(--ink);box-shadow:none}
+input[type=search],#dq,#tq{border-radius:999px;padding-left:44px;background:var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239A959C' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L20 20'/%3E%3C/svg%3E") no-repeat 16px 50%/18px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);background-color:#fff;box-shadow:0 0 0 4px rgba(210,67,24,.12);outline:none}
+input[type=checkbox]{accent-color:var(--green)}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+/* kartlar: yumuşak gri, büyük köşe, çizgisiz */
+.card,.glass,.opt{background:var(--well);border:0;box-shadow:none}
+.card{border-radius:28px;padding:18px}
+.card .card{background:#fff}
+.pill{border-radius:999px;font-size:12px;font-weight:700;padding:4px 10px}
+/* üst bar */
+header{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.9);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);border-bottom:0;padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+.tb{display:flex;align-items:center;gap:12px}
+.hav{width:46px;height:46px;border-radius:50%;background:var(--accbg);display:grid;place-items:center;flex:none}
+.hav svg{width:24px;height:24px;stroke:var(--acc);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hn{flex:1;min-width:0}
+.hn b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.hn span{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hn span svg{width:13px;height:13px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.hpills{display:flex;gap:2px;background:var(--well);border-radius:999px;padding:4px;flex:none}
+.hpills a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--ink)}
+.hpills a.on{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hpills svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hpills i{position:absolute;top:7px;right:7px;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;border:2px solid var(--well)}
+.hpills i:empty{display:none}
+/* bütçe bandı */
+.sum{position:relative;overflow:hidden;margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:30px;padding:20px 22px 18px;min-height:178px;box-shadow:0 18px 36px -18px rgba(210,67,24,.7)}
+.sum::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:var(--brand);right:-60px;top:-70px}
+.sum::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;background:var(--brand2);opacity:.7;right:-24px;top:-36px;display:block}
+.sum>*{position:relative;z-index:1}
+.sl{display:block;font-size:13.5px;font-weight:700;opacity:.95}
+.sl .pct{display:none}
+.sv{display:flex;align-items:baseline;gap:8px;margin:2px 0 2px}
+.sv b{font-family:var(--sans);font-size:40px;font-weight:800;letter-spacing:-.025em;line-height:1.05;color:#fff}
+.ssub{font-size:13px;font-weight:600;opacity:.92;max-width:62%}
+.meter{position:relative;height:8px;border-radius:5px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:12px;max-width:60%}
+.meter::after{display:none}
+.meter i{display:block;height:100%;background:#fff;border-radius:5px;transition:width .8s var(--ease)}
+.sum.over{background:#B3261E}
+.sf{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12.5px;font-weight:600;color:#fff;max-width:64%;flex-wrap:wrap}
+.sf span{display:flex;align-items:center;gap:5px}
+.sf svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2}
+.sf a,.sf .lnk{color:#fff;text-decoration:underline;text-underline-offset:3px;font-size:12.5px}
+.squig{position:absolute;right:120px;bottom:16px;width:96px;height:38px;z-index:1;opacity:.95}
+.kstar{position:absolute;right:18px;bottom:18px;width:92px;height:92px;z-index:1;transform:rotate(-10deg)}
+.kstar svg{position:absolute;inset:0;width:100%;height:100%}
+.kstar b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--acc);font-weight:800;font-size:16px;line-height:1.05;text-align:center}
+.kstar b small{font-size:10.5px;font-weight:800}
+.kstar.hide{display:none}
+#pinfo{font-size:12px;color:var(--mut);margin:10px 4px 0;font-weight:500}
+body:not([data-v=bugun]):not([data-v=plan]) .sum,body:not([data-v=bugun]):not([data-v=plan]) #pinfo{display:none}
+/* yüzen cam menü */
+nav{position:fixed;left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:auto;max-width:none;margin:0;display:flex;gap:8px;padding:8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(23,23,27,.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 16px 34px -12px rgba(0,0,0,.45);z-index:40}
+nav a{width:52px;height:52px;flex:none;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.14)!important;color:#fff;font-size:0;gap:0}
+nav a svg{width:22px;height:22px;stroke:#fff;stroke-width:1.9;transform:none!important}
+nav a.on{background:var(--brand)!important;color:#fff;box-shadow:0 8px 18px -6px rgba(242,96,58,.85)}
+nav a.on svg{stroke:#fff}
+nav a::before,nav a::after{display:none!important}
+nav a:active{transform:scale(.92)}
+.toast{bottom:calc(98px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:999px;font-weight:600;padding:12px 18px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45)}
+/* bugün */
+.greet{font-family:var(--sans);font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:26px 0 4px}
+.greet+.mut{font-size:14.5px}
+.week{display:flex;gap:8px;margin:16px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.week::-webkit-scrollbar{display:none}
+.wd{flex:1 0 46px;background:var(--well);border:0;border-radius:999px;padding:12px 0 10px;text-align:center;color:var(--ink)}
+.wd span{display:block;font-size:11.5px;color:var(--mut);font-weight:700}
+.wd b{display:block;font-size:18px;font-weight:800;line-height:1.3}
+.wd u{background:#D9D3D0}.wd u.d{background:var(--green)}
+.wd.on{background:var(--acc);color:#fff}.wd.on span{color:#FFE0D5}.wd.on u{background:rgba(255,255,255,.4)}.wd.on u.d{background:#fff}
+.wd.past{opacity:.45}
+.slotlbl{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--acc)}
+/* ana yemek kartı: fotoğraf + cam etiket */
+.hb{border-radius:34px;min-height:340px;padding:18px;border:0;margin-top:16px;box-shadow:0 24px 40px -22px rgba(90,30,10,.55);display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center}
+.hb.img::after{background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55))}
+.hb .k{font-size:11.5px;font-weight:800;letter-spacing:.06em}
+.hb h2{font-family:var(--sans);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:6px 0 6px}
+.hb p{font-size:14px;font-weight:500}
+.hb .meta .chipg,.chipg{border-radius:999px;font-weight:700;font-size:12px;background:rgba(255,255,255,.26);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.4);color:#fff}
+.hb .acts button{border-radius:999px;min-height:46px;box-shadow:none}
+.hb.img .acts button{background:rgba(255,255,255,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.45);color:#fff}
+.hb.img .acts button.w{background:#fff;color:var(--acc);border-color:#fff}
+.hb:not(.img){background-color:var(--accbg)!important;color:var(--ink)}
+.hb:not(.img) .k{color:var(--acc)}.hb:not(.img) h2{color:var(--ink)}.hb:not(.img) p{color:var(--ink2)}
+.hb:not(.img) .chipg{background:#fff;color:var(--ink);border:0}
+.hb:not(.img) .acts button{background:#fff;color:var(--ink);border:0}
+.hb:not(.img) .acts button.w{background:var(--acc);color:#fff}
+.art:not(.img) .chipg,.art:not(.img) .tagc{background:#fff;border:0;color:var(--ink)}
+.mini{border-radius:26px;padding:10px;gap:14px;align-items:center}
+.mini .th{width:64px;height:64px;border-radius:20px}
+.mini b{font-size:16px;font-weight:700}
+/* bozulmak üzere satırları */
+.pi,.li{border-color:var(--line)!important}
+.pi .ic.st,.sk .ic.st{width:10px;height:10px;border-radius:50%;flex:none}
+.pi .ic.dd{width:50px;height:50px;border-radius:18px;background:var(--safbg);color:#8A4F08}
+.pi .ic.dd b{font-family:var(--sans);font-size:20px;font-weight:800}
+.pi .ic.dd.bad{background:var(--redbg);color:var(--red)}
+.pi .ic.dd.deal{background:var(--greenbg);color:var(--green)}
+.qb button{border-radius:999px}
+/* tarif kartları */
+.rc{border-radius:30px;background:var(--well);border:0;overflow:hidden}
+.rc:hover{transform:none;box-shadow:none}
+.rc h3{font-family:var(--sans);font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.band{height:150px;border-radius:26px;margin:6px 6px 0;overflow:hidden}
+.band .tagc{border-radius:999px;font-weight:700;background:rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.45);color:#fff}
+/* liste */
+.mk{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em;margin-top:18px}
+.mk i{border-radius:50%}
+.mk .q{background:#fff;border-radius:999px;padding:4px 10px;font-size:13px}
+.li{padding:12px 0}
+.li input[type=checkbox]{width:26px;height:26px;border-radius:50%;appearance:none;-webkit-appearance:none;border:2px solid #D9D3D1;background:#fff;flex:none;display:grid;place-items:center;margin:0;padding:0;min-height:0}
+.li input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+.li input[type=checkbox]:checked::after{content:"";width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.li .q{font-weight:800}
+.rg{color:var(--green)}
+.seg{background:var(--well);border-radius:999px;padding:4px;gap:2px}
+.seg button{border-radius:999px;background:none;color:var(--mut);font-weight:700;min-height:40px;box-shadow:none}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:none}
+.tek{border-radius:24px;border:0;background:var(--well);padding:12px 14px;min-width:128px}
+.tek span{font-size:13.5px;font-weight:800}.tek b{font-size:18px;font-weight:800;margin-top:4px}.tek small{font-size:11.5px;font-weight:600;color:var(--mut);opacity:1}
+.tek.on{background:var(--acc);color:#fff;box-shadow:0 10px 22px -10px rgba(210,67,24,.75)}.tek.on small{color:#FFE0D5}
+.tekh b{font-size:17px;font-weight:800}
+/* plan */
+.day{padding:14px 0;border-color:var(--line)!important}
+.dn{background:#fff;color:var(--mut);border:0;border-radius:18px;font-size:11px;font-weight:800;letter-spacing:.03em;padding:8px 0}
+.dn small{font-size:16px;font-weight:800;color:var(--ink)}
+.day.today .dn{background:var(--acc);color:#FFE0D5}.day.today .dn small{color:#fff}
+.slot .nm{font-weight:700;font-size:15px}
+.dot{width:46px;height:46px;border-radius:16px}
+/* çipler: kapsül */
+.chip{background:var(--well);border:0;border-radius:999px;font-weight:700;font-size:14px;min-height:40px;padding:0 16px;color:var(--ink)}
+.chip.on{background:var(--acc);color:#fff}
+.chip.al.on{background:var(--red)}
+.tabs{gap:8px}
+/* açılır pencere */
+dialog{background:#fff;border:0;border-radius:34px;box-shadow:0 30px 70px -20px rgba(0,0,0,.45)}
+@media (max-width:640px){dialog{border-radius:34px 34px 0 0}}
+dialog::backdrop{background:rgba(23,23,27,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+dialog h3{font-family:var(--sans);font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.hero{border-radius:0}
+.hero h2{font-family:var(--sans);font-size:30px;font-weight:800;letter-spacing:-.02em}
+.xbtn{border-radius:50%;background:rgba(255,255,255,.3)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.45)!important;color:#fff}
+.hero:not(.img) .xbtn{background:var(--well)!important;color:var(--ink);border:0!important}
+.steps li::before{background:var(--accbg);border:0;color:var(--acc);font-family:var(--sans);font-size:15px;font-weight:800}
+.steps b{background:var(--accbg);color:var(--acc2);font-weight:700}
+.stick{background:linear-gradient(180deg,rgba(255,255,255,0),#fff 32%)}
+.fl label{font-size:13px;font-weight:700;color:var(--mut)}
+details summary{font-size:15.5px;font-weight:800}
+.empty{color:var(--mut)}
+.cook .tx{font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
+/* kurulum */
+.ob{background:#fff}
+.ob h2{font-family:var(--sans);font-size:30px;font-weight:800;letter-spacing:-.02em}
+.stp i{height:5px;border-radius:3px;background:var(--well)}.stp i.on{background:var(--acc)}
+.opt{border:0;border-radius:24px;background:var(--well)}
+.opt.on{background:var(--accbg);box-shadow:inset 0 0 0 2px var(--acc)}.opt.on b{color:var(--acc2)}
+.evcode{font-family:var(--sans);font-weight:800;letter-spacing:.06em}
+.sbar b,.mmt{font-family:var(--sans);font-weight:800;letter-spacing:-.02em}
+.mm{background:#fff}.mmh,.mmf{background:#fff;border-color:var(--line)}
+.mmi{border-radius:24px;background:var(--well);box-shadow:none}
+.mmi.on .ck{background:var(--green);border-color:var(--green)}
+.mmp{background:var(--well)}.mmp i{background:var(--acc)}
+.mmf button{border-radius:999px;min-height:56px}
+.sktc{border-radius:26px;background:var(--well);box-shadow:none}
+.sktc .ico{border-radius:16px;background:var(--safbg)}
+.sktc em{border-radius:999px;background:var(--acc)}
+.sktc.done .ico{background:var(--greenbg)}.sktc.done .ico svg{stroke:var(--green)}
+.sk{border:0;border-radius:24px;background:var(--well)}.sk:not(.ok){background:#FFF6EA}
+.stt{border-radius:999px}
+.rgrid>div{border:0;background:var(--well);border-radius:22px}
+.rgrid b{font-family:var(--sans);font-weight:800}
+.rbar i{background:var(--well)}.rbar u{background:var(--acc)}
+.por button{font-family:var(--sans);font-weight:800;border-radius:22px}
+.raw{background:var(--well);border:0;border-radius:18px}
+.sfr i::after{background:var(--brand);box-shadow:0 0 12px var(--brand)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hpills i{top:-1px;right:-1px}
+.ssub,.sf{max-width:52%}
+.squig{right:112px;bottom:20px;width:74px;height:30px}
+.sum:has(.kstar.hide) .squig{right:22px;width:96px;height:38px}
+.ltot{display:flex;flex-direction:column;margin-bottom:12px}.ltot span{font-size:13px;font-weight:700;color:var(--mut)}.ltot b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.card .tek{background:#fff}.card .tek.on{background:var(--acc)}
+.card .seg{background:#fff}
+.mk .q{background:#fff}
+.week{margin-top:18px}
+.sum .sl .lbl{color:#fff;opacity:.95}
+body:has(#ob:not([hidden])) nav{display:none}
+.opt{border-left:0!important}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="tb">
-  <div class="logo"><i><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg></i><div><b>Mutfak</b><span id="hdate"></span></div></div>
+  <div class="hav" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg></div>
+  <div class="hn"><b id="hgreet">Merhaba</b><span><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><span id="hdate"></span></span></div>
+  <div class="hpills"><a href="#liste" aria-label="Alışveriş listesi" id="hcart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><i id="hcn"></i></a><a href="#ayar" data-v="ayar" aria-label="Ayarlar" id="hset"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></a></div>
 </div></div></header>
 <div class="wrap">
   <div class="sum" id="sum">
-    <div class="sl"><span class="lbl">Bu haftanın mutfağı</span><span class="pct" id="kpct">–</span></div>
-    <div class="sv"><b id="k2">–</b><span>/ <em id="k1">–</em></span></div>
+    <div class="sl"><span class="lbl" id="klbl">Bu hafta bütçende kalan</span><span class="pct" id="kpct"></span></div>
+    <div class="sv"><b id="k2">–</b></div>
+    <div class="ssub" id="ksub"><span id="k1"></span></div>
     <div class="meter"><i id="kbar" style="width:0"></i></div>
-    <div class="sf"><span><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.6 6.6l2 2M17.4 15.4l2 2M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg><b id="k3">0</b> ürün bozulmak üzere</span><span><button class="lnk" id="repb">Aylık rapor</button> · <a href="#liste">Liste →</a></span></div>
+    <div class="sf"><span><b id="k3">0</b> ürün bozulmak üzere</span><button class="lnk" id="repb">Aylık rapor</button></div>
+    <svg class="squig" viewBox="0 0 120 44" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 34c8-18 22-26 28-14 6 12-10 20-4 8 8-16 30-22 46-8 10 9 22 10 36 2"/><path d="M104 14l7 8-10 3"/></svg>
+    <div class="kstar hide" id="kstar" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="100.0,50.0 93.6,55.7 98.3,62.9 90.7,66.8 93.3,75.0 84.9,76.8 85.4,85.4 76.8,84.9 75.0,93.3 66.8,90.7 62.9,98.3 55.7,93.6 50.0,100.0 44.3,93.6 37.1,98.3 33.2,90.7 25.0,93.3 23.2,84.9 14.6,85.4 15.1,76.8 6.7,75.0 9.3,66.8 1.7,62.9 6.4,55.7 0.0,50.0 6.4,44.3 1.7,37.1 9.3,33.2 6.7,25.0 15.1,23.2 14.6,14.6 23.2,15.1 25.0,6.7 33.2,9.3 37.1,1.7 44.3,6.4 50.0,0.0 55.7,6.4 62.9,1.7 66.8,9.3 75.0,6.7 76.8,15.1 85.4,14.6 84.9,23.2 93.3,25.0 90.7,33.2 98.3,37.1 93.6,44.3" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/></svg><b id="kstv"></b></div>
   </div>
   <div id="pinfo">Fiyatlar yükleniyor…</div>
 </div>
 <nav id="nav">
-  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Bugün</a>
-  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</a>
-  <a href="#liste" data-v="liste"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Liste</a>
-  <a href="#dolap" data-v="dolap"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14M8 6v1.5M8 13v3"/></svg>Dolap</a>
-  <a href="#tarif" data-v="tarif"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/></svg>Tarifler</a>
-  <a href="#ayar" data-v="ayar"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ayarlar</a>
+  <a href="#bugun" data-v="bugun" aria-label="Bugün" title="Bugün"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></a>
+  <a href="#plan" data-v="plan" aria-label="Plan" title="Plan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></a>
+  <a href="#liste" data-v="liste" aria-label="Liste" title="Liste"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></a>
+  <a href="#dolap" data-v="dolap" aria-label="Dolap" title="Dolap"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14M8 6v1.5M8 13v3"/></svg></a>
+  <a href="#tarif" data-v="tarif" aria-label="Tarifler" title="Tarifler"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12M9 7h6"/></svg></a>
 </nav>
 <main class="wrap" id="view"><div class="empty">Yükleniyor…</div></main>
 <div class="ob" id="ob" hidden></div>
@@ -696,8 +916,15 @@ function stepHtml(t,r,ppl){return h(scaleStep(t,r,ppl)).replace(/\{(\w+)\}(\s+([
 /* ================= görünümler ================= */
 let cur='bugun';const views={bugun,plan:vPlan,liste,dolap,tarif,ayar};
 function route(){cur=(location.hash||'#bugun').slice(1);if(!views[cur])cur='bugun';document.body.dataset.v=cur;$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));render();scrollTo({top:0,behavior:'instant'})}
-function header(){const st=S.set,p=S.plan;$('#hdate').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-  $('#k1').textContent=tl(st.budget);$('#k2').textContent=p?tl(p.cost):'–';$('#k3').textContent=expiring().length;const pc=p&&st.budget?p.cost/st.budget*100:0;$('#kbar').style.width=Math.min(100,pc)+'%';$('#kpct').textContent=p?'Bütçenin %'+Math.round(pc)+'\'i':'Plan yok';$('#sum').classList.toggle('over',pc>100)}
+function header(){const st=S.set,p=S.plan,hh=new Date().getHours();$('#hgreet').textContent=hh<5?'İyi geceler':hh<11?'Günaydın':hh<17?'İyi günler':'İyi akşamlar';
+  const lab=(CITIES.find(x=>x.key===(st.city||'antalya'))||{}).label||'';$('#hdate').textContent=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})+(lab?' · '+lab.replace(/\s*\(.*\)/,''):'');
+  const left=p?st.budget-p.cost:0,pc=p&&st.budget?p.cost/st.budget*100:0;
+  $('#klbl').textContent=!p?'Bu haftanın bütçesi':left>=0?'Bu hafta bütçende kalan':'Bu hafta bütçeyi aşıyor';
+  $('#k2').textContent=p?tl(Math.abs(left)):tl(st.budget);
+  $('#k1').textContent=p?tl(st.budget)+' bütçenin '+tl(p.cost)+'\'si planda':'Plan çıkarınca burada görünecek';
+  $('#kbar').style.width=Math.min(100,pc)+'%';$('#kpct').textContent=p?'%'+Math.round(pc):'';$('#k3').textContent=expiring().length;$('#sum').classList.toggle('over',pc>100);
+  const rs=p&&p.resc>=5?Math.round(p.resc):0;$('#kstar').classList.toggle('hide',!rs);$('#kstv').innerHTML=rs?tl(rs).replace(' TL','')+'<small>TL dolaptan<br>kullanıldı</small>':'';
+  const nb=p?p.buys.filter(b=>!b.got).length:0;$('#hcn').textContent=nb?String(nb):'';$('#hset').classList.toggle('on',cur==='ayar')}
 function render(){header();const v=$('#view');v.innerHTML=views[cur]();if(render.last!==cur){render.last=cur;v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');clearTimeout(render.t);render.t=setTimeout(()=>v.classList.remove('vin'),700)}(bind[cur]||(()=>{}))()}
 const slotName=m=>m==='s'?'Kahvaltı':m==='o'?'Öğle yemeği':'Akşam yemeği';
 /* öğle: dolaptakilerle yapılabilecekler (plana ayrılanlar düşülür) */
@@ -719,7 +946,7 @@ function ogleHtml(){if(!S.set.ogle||S.set.meals===3)return '';const {list,total}
   return o+list.map(({r,cov,miss,urg})=>`<div class="card mini" style="margin-top:10px" data-rv="${r.id}">${artBox(r,'th','','/preview')}<div class="sp"><b>${h(r.ad)}</b><div class="mut sm">${r.sure||'?'} dk · ${r.kcal} kcal · ${miss.length?'Eksik: '+h(miss.map(nameOf).join(', ')):'Hepsi dolapta'}${urg?' · bozulacakları kullanır':''}</div></div><button class="s" data-lc="${r.id}">Pişirdim</button></div>`).join('')}
 
 
-function bugun(){const p=S.plan,t=today(),d=p&&p.days.find(x=>x.date===t),ex=expiring();const hh=new Date().getHours();const dt0=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});let o=`<div class="greet">${hh<5?'İyi geceler':hh<11?'Günaydın':hh<17?'İyi günler':'İyi akşamlar'}</div><div class="mut">${p?'Bugün mutfakta seni bunlar bekliyor.':'Bütçene göre haftalık plan çıkaralım.'}</div>`;
+function bugun(){const p=S.plan,t=today(),d=p&&p.days.find(x=>x.date===t),ex=expiring();const hh=new Date().getHours();const dt0=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});let o=p?'':`<h2>Bütçene göre haftalık plan çıkaralım</h2>`;
   if(p)o+=`<div class="week">${p.days.map(x=>{const dt=pd(x.date);return `<a href="#plan" class="wd ${x.date===t?'on':''} ${x.date<t?'past':''}"><span>${GUN[dt.getDay()]}</span><b>${dt.getDate()}</b><i>${mealsOf(p).map(m=>`<u class="${x[m+'d']?'d':''}"></u>`).join('')}</i></a>`}).join('')}</div>`;
   if(!p)o+=`<div class="card" style="margin-top:18px"><p style="margin-top:0">Dolabındakileri <a href="#dolap">ekle</a>, sonra planı çıkar. Plan önce dolaptakileri ve bozulmak üzere olanları kullanır, alışverişi bir şey artmayacak şekilde hesaplar.</p><button class="p" id="mk">Haftalık planı çıkar</button></div>`;
   else if(!d)o+=`<div class="card" style="margin-top:18px"><h3 style="margin-bottom:6px">Hafta bitti</h3><p class="mut" style="margin-top:0">Plan ${h(p.start.split('-').reverse().join('.'))} tarihinde başlamıştı.</p><button class="p" id="mk">Yeni haftayı planla</button></div>`;
@@ -747,7 +974,7 @@ function vPlan(){const p=S.plan;if(!p)return `<h2>Haftalık plan</h2><div class=
 
 function liste(){const p=S.plan;if(!p||!p.buys.length)return `<h2>Alışveriş listesi</h2><div class="card empty">${p?'Bu hafta almana gerek yok, dolap yetiyor.':'Önce plan çıkar.'}</div>`;
   const by={};p.buys.forEach((b,i)=>(by[b.market]=by[b.market]||[]).push([b,i]));const mc=['var(--tom)','var(--oli)','var(--aub)','var(--tea)','var(--saf)','var(--sky)'];
-  let o=`<h2>Alışveriş listesi</h2><div class="card"><div class="row"><b class="sp" style="font-size:19px">Toplam ${tl(p.cost)}</b><button class="p s fisb" id="mmb"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Market modu</button><button class="s" id="got">İşaretlileri dolaba ekle</button><button class="s fisb" id="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button></div><p class="mut sm" style="margin:8px 0 0">Ürüne dokununca aldığın gerçek miktarı ve son tüketim tarihini girip dolaba ekleyebilirsin. Sebze-meyvede "tartı" ya da "paket" seç; liste ona göre yeniden hesaplanır.</p><p class="sm" style="margin:8px 0 0"><b>Fiyat seviyesi: ${h((KAL[S.set.kalite]||KAL.std)[0])}.</b> <span class="mut">${S.set.kalite==='eko'?'Her ürünün en ucuzu alındı.':S.set.kalite==='iyi'?'Raftaki pahalı çeyrekten ürünler seçildi.':'Rafın en ucuzu değil, fiyatların ortasındaki ürün seçildi.'} Ayarlar'dan değiştirebilirsin.</span></p>`;
+  let o=`<h2>Alışveriş listesi</h2><div class="card"><div class="ltot"><span>Toplam · ${p.buys.length} kalem</span><b class="tn">${tl(p.cost)}</b></div><div class="row"><button class="p s fisb" id="mmb"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Market modu</button><button class="s" id="got">İşaretlileri dolaba ekle</button><button class="s fisb" id="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button></div><p class="mut sm" style="margin:8px 0 0">Ürüne dokununca aldığın gerçek miktarı ve son tüketim tarihini girip dolaba ekleyebilirsin. Sebze-meyvede "tartı" ya da "paket" seç; liste ona göre yeniden hesaplanır.</p><p class="sm" style="margin:8px 0 0"><b>Fiyat seviyesi: ${h((KAL[S.set.kalite]||KAL.std)[0])}.</b> <span class="mut">${S.set.kalite==='eko'?'Her ürünün en ucuzu alındı.':S.set.kalite==='iyi'?'Raftaki pahalı çeyrekten ürünler seçildi.':'Rafın en ucuzu değil, fiyatların ortasındaki ürün seçildi.'} Ayarlar'dan değiştirebilirsin.</span></p>`;
   o+=tekBox(p);
   Object.entries(by).forEach(([m,arr],j)=>{o+=`<div class="mk"><i style="background:${mc[j%mc.length]}"></i>${h(m)}<span class="sp"></span><span class="q">${tl(arr.reduce((s,[b])=>s+b.n*b.price,0))}</span></div>`;
     o+=arr.sort((x,y)=>x[0].day-y[0].day).map(([b,i])=>{const P0=PM[b.pid];const mode=S.set.buy[b.pid]||'tarti';return `<div class="li"><input type="checkbox" data-b="${i}" ${b.got?'checked disabled':''} aria-label="${h(P0.ad)}"><div class="sp" data-bi="${i}" style="cursor:pointer"><b>${h(P0.ad)}</b> <span class="mut sm">${b.loose?h(fqh(b.pid,b.pkg))+' · tartıyla':b.n+' paket × '+fq(b.pkg,P0.u)}</span><div class="mut sm">${b.title&&!/Elle|Tahmini|Başlangıç/.test(b.title)?h(b.title)+' · ':''}${b.rg&&b.rg[2]>=3?'<span class="rg">'+b.rg[2]+' üründe '+uRng(b.pid,b.rg)+'</span> · ':''}${b.day?GUN[pd(addD(p.start,b.day)).getDay()]+' günü taze al':'Hafta başı'}${P0.fz?' · eve gelince porsiyonla, dondur':''}${b.got?' · dolapta':''}</div>${P0.loose?`<div class="seg" style="margin-top:6px"><button class="${mode==='tarti'?'on':''}" data-bm="${b.pid}|tarti">Tartıyla</button><button class="${mode==='paket'?'on':''}" data-bm="${b.pid}|paket">Paketle</button></div>`:''}</div><span class="q">${tl(b.n*b.price)}</span></div>`}).join('')});
