@@ -114,7 +114,9 @@
    "label": "Samsun (İlkadım)",
    "lat": 41.2867,
    "lon": 36.33,
-   "updated": null
+   "updated": "2026-12-14T00:11:53.134Z",
+   "ok": 82,
+   "depots": 51
   },
   {
    "key": "trabzon",
