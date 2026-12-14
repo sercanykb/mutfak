@@ -341,6 +341,15 @@ details summary{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .f3x select:only-child{grid-column:1/-1}
 .qw{display:flex;align-items:center;gap:4px}.qw span{font-size:12px;color:var(--mut)}
 .raw{white-space:pre-wrap;font-size:11.5px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto}
+
+.scan{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sfr{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.sfr i{width:min(78vw,340px);height:min(42vw,180px);border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.9);position:relative}
+.sfr i::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:#E5543B;box-shadow:0 0 12px #E5543B;animation:scl 1.6s ease-in-out infinite alternate}
+@keyframes scl{from{transform:translateY(-55px)}to{transform:translateY(55px)}}
+.sbar{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));color:var(--ink)}
+.sbar b{display:block;font-family:var(--serif);font-size:24px;font-weight:400}.sbar span{display:block;color:var(--mut);font-size:13.5px;margin:2px 0 14px}
 /* SKT girişi */
 .sktc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:6px;font-weight:400}
 .sktc .ico{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--safbg)}
@@ -408,7 +417,7 @@ const trlc=s=>String(s||'').toLocaleLowerCase('tr');
 
 /* ================= durum + kayıt (telefonun kendi hafızası) ================= */
 const KEY='mutfak-v2';
-const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[],spend:[]};
+const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[],spend:[],bar:{}};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};S.set={...DEF.set,...S.set};S.set.buy=S.set.buy||{}}catch(e){S=structuredClone(DEF)}
 const save=(noSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: hafıza dolu')}if(!noSync&&typeof evQueue==='function')evQueue()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -678,7 +687,7 @@ function dolap(){const items=S.pantry.map(it=>({it,st:stat(it)})).filter(x=>!dq|
   const row=({it,st})=>`<div class="pi"><span class="ic st" style="background:${col(st)}"></span><div class="sp"><b>${h(it.name)}</b><div class="mut sm">${h(it.pid?fqh(it.pid,it.qty):fq(it.qty,it.u))}${it.pkg?' · paket '+fq(it.pkg,it.u):''} · ${st.t}${isFrz(it)?' · dondurucuda':''}${it.open?' · açık':''}${isHas(it)&&!it.skt?' · <span style="color:var(--saf);font-weight:700">tarih tahmini</span>':''}</div></div><div class="qb"><button data-half="${h(it.id)}">Yarısı</button><button data-done="${h(it.id)}">Bitti</button><button data-ed="${h(it.id)}" aria-label="Düzenle">✎</button></div></div>`;
   const soon=items.filter(x=>x.st.d<=S.set.alertDays),rest=items.filter(x=>x.st.d>S.set.alertDays);
   const ns=needSkt();
-  return `<h2>Dolabım</h2><div class="row" style="margin-bottom:12px"><button class="p" id="addp">+ Ürün ekle</button><button id="fisb" class="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button><input id="dq" placeholder="Dolapta ara" value="${h(dq)}" style="flex:1;min-width:150px"></div>
+  return `<h2>Dolabım</h2><div class="row" style="margin-bottom:12px"><button class="p" id="addp">+ Ürün ekle</button><button id="barb" class="fisb"><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/></svg>Barkod</button><button id="fisb" class="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button><input id="dq" placeholder="Dolapta ara" value="${h(dq)}" style="flex:1;min-width:150px"></div>
   <button class="sktc ${ns.length?'':'done'}" id="sktb"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/></svg></span><span class="sp"><b>Son kullanma tarihleri</b><span>${ns.length?ns.length+' hassas ürünün tarihi tahmini · '+h(ns.slice(0,3).map(x=>x.name).join(', '))+(ns.length>3?'…':''):'Süt, et, peynir gibi hassas ürünlerin tarihleri girildi'}</span></span>${ns.length?`<em>${ns.length}</em>`:''}<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   ${soon.length?`<div class="card" style="border-left:5px solid var(--saf)"><h3 style="margin-bottom:4px">Önce bunları kullan</h3>${soon.map(row).join('')}</div>`:''}
   <div class="card" style="margin-top:14px">${rest.length?rest.map(row).join(''):(soon.length?'<div class="empty">Başka ürün yok.</div>':'<div class="empty">Dolap boş. Evdekileri ekle, plan önce onları kullansın.</div>')}</div>
@@ -730,6 +739,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rv]
   else if(t.id==='newr')editRecipe();
   else if(t.id==='addp')addItem();
   else if(t.id==='fisb')fisStart();
+  else if(t.id==='barb')scanOpen();
   else if(t.id==='evc')evCreate();
   else if(t.id==='evj')evJoinDlg();
   else if(t.id==='evs')evShare();
@@ -843,7 +853,7 @@ function askMeals(){const d=dialog(`<div class="dlgp"><h3>Öğle yemeğini de pl
 /* ================= Ortak dolap: Firebase ile iki telefon aynı veri ================= */
 const FBC={apiKey:"AIzaSyDJ44tgfz-B-CRKtkdbZBzNZbowO15FOR0",authDomain:"mutfak-sercan.firebaseapp.com",projectId:"mutfak-sercan",appId:"1:335714540346:web:5f2bee50515d9cabeece03"};
 const FV='10.12.2',FB=n=>`https://www.gstatic.com/firebasejs/${FV}/firebase-${n}.js`;
-const SK=['set','plan','custom','manual','hist','spend'];
+const SK=['set','plan','custom','manual','hist','spend','bar'];
 const DEV=(()=>{let d='';try{d=localStorage.getItem('mutfak-cihaz')||'';if(!d){d=uid();localStorage.setItem('mutfak-cihaz',d)}}catch(e){}return d})();
 const EV={hid:(()=>{try{return localStorage.getItem('mutfak-ev')||''}catch(e){return ''}})(),st:'off',fb:null,last:null,unsub:null,t:0,at:0,ref:null};
 const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
@@ -888,6 +898,42 @@ function evJoinDlg(pre){const has=S.pantry.length||S.plan;const d=dialog(`<div c
 function evCard(){if(!EV.hid)return `<h2>Ortak dolap</h2><div class="card"><p class="mut sm" style="margin-top:0">Eşinle aynı dolabı, planı ve alışveriş listesini görmek için bir ev oluştur ya da eşinin gönderdiği kodla katıl. Veriler buluta da yedeklenir; telefon değişse de kaybolmaz.</p><div class="row"><button class="p" id="evc">Ev oluştur</button><button id="evj">Kodla katıl</button></div></div>`;
   return `<h2>Ortak dolap</h2><div class="card"><div class="mut sm">Ev kodu</div><div class="evcode">${h(fmtCode(EV.hid))}</div><div class="mut sm" id="evst">${h(evStatus())}</div><p class="sm" style="margin:12px 0">Bu kodu eşine gönder; kendi telefonunda Ayarlar → Ortak dolap → Kodla katıl'a yazsın ya da davet bağlantısına dokunsun.</p><div class="row"><button class="p" id="evs">Daveti paylaş</button><span class="sp"></span><button class="s" id="evl">Bu telefonu çıkar</button></div></div>`}
 addEventListener('online',()=>{if(EV.hid&&EV.st==='err')evStart()});
+
+/* ================= Barkodla ekleme ================= */
+let ZXL=null;const loadZX=()=>ZXL||(ZXL=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';sc.onload=res;sc.onerror=()=>{ZXL=null;rej()};document.head.appendChild(sc)}));
+async function scanOpen(){const ov=document.createElement('div');ov.className='scan';
+  ov.innerHTML=`<video playsinline muted autoplay></video><div class="sfr"><i></i></div><div class="sbar"><b>Barkodu çerçeveye getir</b><span>Paketin arkasındaki çizgili kod. Okuyunca telefon titrer.</span><div class="row"><button id="scm">Kodu elle yaz</button><span class="sp"></span><button id="scx">Kapat</button></div></div>`;
+  document.body.appendChild(ov);const v=ov.querySelector('video');let stop=()=>{},done=false;
+  const close=()=>{done=true;stop();ov.remove()};
+  const hit=code=>{if(done)return;done=true;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}stop();ov.remove();barFound(String(code).trim())};
+  ov.querySelector('#scx').onclick=close;
+  ov.querySelector('#scm').onclick=()=>{close();const d=dialog(`<div class="dlgp"><h3>Barkodu yaz</h3><div class="fl" style="margin-top:12px"><label for="bcm">Barkod numarası</label><input id="bcm" inputmode="numeric" placeholder="8690000000000" style="font-size:20px;letter-spacing:.06em"></div><div class="row"><button class="p" id="bcm2">Ara</button><span class="sp"></span><button data-close>Vazgeç</button></div></div>`);$('#bcm2').onclick=()=>{const c=$('#bcm').value.replace(/\D/g,'');if(c.length<8)return toast('Barkod en az 8 hane');d.close();barFound(c)}};
+  try{if('BarcodeDetector' in window&&(await BarcodeDetector.getSupportedFormats()).includes('ean_13')){const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+      const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});v.srcObject=st;await v.play();stop=()=>st.getTracks().forEach(t=>t.stop());
+      const loop=async()=>{if(done)return;try{const r=await det.detect(v);if(r&&r[0])return hit(r[0].rawValue)}catch(e){}setTimeout(loop,160)};loop();return}
+    await loadZX();if(done)return;const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.EAN_8,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.UPC_E]);
+    const rd=new ZXing.BrowserMultiFormatReader(hints);stop=()=>{try{rd.reset()}catch(e){}};
+    await rd.decodeFromConstraints({video:{facingMode:'environment'}},v,res=>{if(res)hit(res.getText())})}
+  catch(e){if(done)return;ov.querySelector('.sbar b').textContent='Kameraya erişilemedi';ov.querySelector('.sbar span').textContent='Kamera iznini açıp tekrar dene ya da kodu elle yaz.'}}
+async function barFound(code){const d=dialog(`<div class="dlgp"><h3>Ürün aranıyor…</h3><p class="mut sm">${h(code)}</p></div>`);
+  const known=(S.bar||{})[code];let name='',brand='',qty='',p=null,q=0;
+  if(known){p=PM[known.pid]||null;q=known.q||0;name=known.n||''}
+  else{try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),7000);const j=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_tr,brands,quantity`,{signal:ctl.signal}).then(r=>r.json());clearTimeout(tm);
+      if(j&&j.status===1&&j.product){const pr=j.product;name=pr.product_name_tr||pr.product_name||'';brand=(pr.brands||'').split(',')[0];qty=pr.quantity||''}}catch(e){}
+    if(name){p=matchProd(name+' '+qty);if(p)q=sizeOf(qty||name,p)||sizeOf(name,p)}}
+  if(p&&!q){const o=opts(p.id);q=o.length?o[0].pkg:(p.u==='adet'?1:500)}
+  const draw=()=>{const H0=p&&HAS[p.id];d.innerHTML=`<div class="dlgp"><div class="mut sm">Barkod ${h(code)}${known?' · daha önce eklendi':''}</div><h3 style="margin-top:4px">${h(name?(brand&&!fold(name).includes(fold(brand))?brand+' ':'')+name:'Bu barkodu tanımıyorum')}</h3>${!name?'<p class="mut sm" style="margin:6px 0 0">Aşağıdan hangi ürün olduğunu seç; bir dahaki okutmada kendim tanırım.</p>':''}
+    <div class="fl" style="margin-top:14px"><label for="bp">Uygulamadaki karşılığı</label><select id="bp"><option value="">— ürün seç —</option>${P.map(x=>`<option value="${x.id}" ${p&&x.id===p.id?'selected':''}>${h(x.ad)}</option>`).join('')}</select></div>
+    ${p?`<div class="f2"><div class="fl"><label for="bq2">Paket (${p.u})</label><input id="bq2" type="number" inputmode="decimal" step="any" value="${q}"></div><div class="fl"><label for="bn">Kaç paket</label><input id="bn" type="number" inputmode="numeric" min="1" value="1"></div></div>
+    <div class="fl"><label for="be2">Son tüketim tarihi${H0?' · paketin üstündeki tarihi seç':''}</label><input id="be2" type="date" value="${addD(today(),p.raf)}"></div>`:''}
+    <div class="row" style="margin-top:6px"><button class="p" id="ba1" ${p?'':'disabled'}>Dolaba ekle</button><button id="ba2" ${p?'':'disabled'}>Ekle, sıradakini okut</button><span class="sp"></span><button data-close>Vazgeç</button></div></div>`;
+    $('#bp').onchange=e=>{p=PM[e.target.value]||null;q=p?(sizeOf(qty||name,p)||(opts(p.id)[0]||{}).pkg||(p.u==='adet'?1:500)):0;draw()};
+    const add=()=>{const pk=+$('#bq2').value||0,n=Math.max(1,+$('#bn').value||1),ex=$('#be2').value;if(!(pk>0))return toast('Paket miktarını gir')&&false;
+      S.bar=S.bar||{};S.bar[code]={pid:p.id,q:pk,n:name||p.ad};const it=addPantry(p.id,pk*n,ex,null,pk,ex!==addD(today(),p.raf));
+      if(S.plan){const b2=S.plan.buys.find(b=>b.pid===p.id&&!b.got);if(b2)b2.got=true}save();toast(p.ad+' dolaba eklendi');return it};
+    $('#ba1').onclick=()=>{const it=add();if(!it)return;d.close();render();if(isHas(it)&&!it.skt)setTimeout(()=>sktPanel([it.id]),300)};
+    $('#ba2').onclick=()=>{if(!add())return;d.close();render();setTimeout(scanOpen,250)}};
+  draw()}
 
 /* ================= Market fişi okutma (telefonda, Tesseract ile) ================= */
 const fold=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
