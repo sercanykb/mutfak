@@ -36,10 +36,12 @@ jobs:
             "appName": "Mutfak",
             "webDir": "www",
             "server": { "url": "https://sercanykb.github.io/mutfak/" },
-            "android": { "backgroundColor": "#F3F4F1" }
+            "android": { "backgroundColor": "#F6F4EF" }
           }
           EOF
           npx cap add android
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -c CAMERA android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Uygulama ikonu
