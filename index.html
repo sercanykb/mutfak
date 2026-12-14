@@ -444,7 +444,7 @@ const trlc=s=>String(s||'').toLocaleLowerCase('tr');
 
 /* ================= durum + kayıt (telefonun kendi hafızası) ================= */
 const KEY='mutfak-v2';
-const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,rate:{},kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[],spend:[],bar:{},waste:[],log:{}};
+const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,rate:{},por:'doyurucu',kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[],spend:[],bar:{},waste:[],log:{}};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};S.set={...DEF.set,...S.set};S.set.buy=S.set.buy||{}}catch(e){S=structuredClone(DEF)}
 const save=(noSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: hafıza dolu')}if(!noSync&&typeof evQueue==='function')evQueue()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -459,8 +459,10 @@ const MARKETS=['BİM','A101','ŞOK','Migros','CarrefourSA','Tarım Kredi','Hakma
 const KASAP0={kiyma:900,kusbasi:1000,kuzu:1200,tavukgogus:290,tavukbut:240,tavukkanat:260,balik:450,somon:500,karides:750};
 const kasapFiyat=pid=>+(S.set.kasap||{})[pid]||KASAP0[pid];
 
+const POR={hafif:[.9,.85,'Hafif','Az yiyenler için, kahvaltı ve yemek biraz küçük'],normal:[1,1,'Normal','Tarif kitaplarındaki standart porsiyon'],doyurucu:[1.15,1.3,'Doyurucu','Tok tutan, ev usulü büyük tabak'],bol:[1.3,1.6,'Bol','Çok yiyen ya da spor yapanlar için']};
 function buildRecipes(){const B0=Object.fromEntries(BASE.map(r=>[r.id,r]));const LO=(S.pantry||[]).filter(it=>it.art&&it.qty>0).map(it=>{const o=B0[it.art]||S.custom.find(x=>x.id===it.art)||{ad:it.name,c:'turk'};return{id:'L_'+it.id,ad:'Artan '+o.ad.replace(/\s*\(.*\)/,''),m:'oa',c:o.c||'turk',aci:0,kiz:0,ing:{},sure:5,zr:1,img:o.img,imgc:o.imgc,d:'Dolaptaki artan yemek · '+it.qty+' porsiyon · '+(it.exp?'son gün '+it.exp.split('-').reverse().join('.'):''),s:['Artan yemeği tencerede ya da mikrodalgada iyice ısıt.','Afiyet olsun.'],left:it.id,art:it.art}});for(const[id,x]of Object.entries((S.plan&&S.plan.lo)||{}))if(!LO.some(r=>r.id===id))LO.push({id,ad:x.ad,m:'oa',c:x.c||'turk',aci:0,kiz:0,ing:{},sure:5,zr:1,img:x.img||undefined,imgc:x.imgc||undefined,d:'Artan yemek',s:['Artan yemeği iyice ısıt.','Afiyet olsun.'],left:id.slice(2),art:x.art});
-  R=[...BASE,...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true})),...LO];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.hv=r.m.includes('s')&&!!(r.ing.yufka||(r.ing.un||0)>=40||(r.ing.lavas||0)>=60||r.kiz));R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
+  const pf=POR[S.set.por]||POR.normal,sc=r=>{const f=r.m.includes('s')&&!r.m.includes('a')?pf[0]:pf[1];return f===1?r:{...r,ing:Object.fromEntries(Object.entries(r.ing).map(([k,q])=>[k,+(q*f).toFixed(2)]))}};
+  R=[...BASE.map(sc),...S.custom.map(r=>({c:'turk',aci:0,kiz:0,...r,s:r.s||[r.t||''],custom:true})).map(sc),...LO];RM=Object.fromEntries(R.map(r=>[r.id,r]));R.forEach(r=>{let k=0,p=0;for(const[id,q]of Object.entries(r.ing)){const x=PM[id];if(!x)continue;const f=x.u==='adet'?q:q/100;k+=(x.k||0)*f;p+=(x.pr||0)*f}r.kcal=Math.round(k);r.prot=Math.round(p)});R.forEach(r=>r.hv=r.m.includes('s')&&!!(r.ing.yufka||(r.ing.un||0)>=40||(r.ing.lavas||0)>=60||r.kiz));R.forEach(r=>r.et=Object.keys(r.ing).some(k=>(PM[k]?.al||[]).some(a=>['et','balik','kabuklu'].includes(a))))}
 function excludedProducts(st=S.set){const s=new Set(st.avoid);for(const p of P)if((p.al||[]).some(a=>st.allergies.includes(a)))s.add(p.id);return s}
 function allowed(r,st=S.set){if(st.ban.includes(r.id))return false;if(r.c==='yoresel'&&!st.cuisines.includes('yoresel'))return false;const zr=r.zr||1,zl=st.zorluk||1;if(r.m==='s'?zr>(zl>=3?2:1):zr>zl)return false;if(st.spice<3&&(r.aci||0)>st.spice)return false;if(st.allergies.includes('bakla')&&/(^|[^a-zçğıöşü])(bakla|fava)(?!va)|(^|[^a-zçğıöşü])ful([^a-zçğıöşü]|$)/i.test(r.ad+' '+(r.d||'')+' '+(r.s||[]).join(' ')))return false;const ex=excludedProducts(st);return Object.keys(r.ing).every(k=>PM[k]&&!ex.has(k))}
 // profile uyum puanı: düşük = daha uygun
@@ -551,7 +553,7 @@ function makePlan(){
   const carry={};for(const l of best.L)if(l.q>1e-6&&l.e>=H+2)carry[l.pid]=(carry[l.pid]||0)+l.q;
   S.hist=[...(S.hist||[]).filter(h=>(now-pd(h.d))/864e5<=42),...best.pick.map(p=>({r:p.r,d:addD(start,p.d)}))].slice(-200);
   const lo={};for(const id of Object.values(FX)){const r=RM[id];if(r)lo[id]={ad:r.ad,art:r.art,c:r.c,img:r.img||'',imgc:r.imgc||''}}
-  S.plan={start,people:ppl,meals:MS.length,lo,days,buys:aggBuys(best.buys),cost:best.cost,wv:best.wv,resc:best.resc,waste:best.w.map(l=>({pid:l.pid,q:l.q,src:l.src})),carry};save();return true}
+  S.plan={start,people:ppl,meals:MS.length,lo,por:S.set.por,days,buys:aggBuys(best.buys),cost:best.cost,wv:best.wv,resc:best.resc,waste:best.w.map(l=>({pid:l.pid,q:l.q,src:l.src})),carry};save();return true}
 function recost(){const p=S.plan,H=7,L=startLots(p.start),buys=[];let c=0,resc=0;
   p.days.forEach((d,i)=>mealsOf(p).forEach(m=>{if(d[m+'d']||!RM[d[m]])return;const a=apply(L,RM[d[m]],i,p.people,H,buys);c+=a.cost;resc+=a.rescue}));
   const w=wasteOf(L,H);Object.assign(p,{cost:c,resc,wv:w.reduce((s,l)=>s+l.q*l.uv,0),buys:aggBuys(buys),waste:w.map(l=>({pid:l.pid,q:l.q,src:l.src}))});save()}
@@ -650,11 +652,11 @@ const rg=q=>q<1000?q+' g':nf(q/1000)+' kg';
 function fqh(pid,q){const p=PM[pid];if(!p)return nf(q);const u=p.u;
   if(u==='adet'){if(pid==='ekmek')return q<1?Math.max(1,Math.round(q*10))+' dilim':frc(q,FRH)+' adet';if(['maydanoz','yesilsogan','dereotu','nane','roka'].includes(pid))return q<1?kesir(Math.max(.25,q))+' demet':frc(q,FRH)+' demet';if(pid==='yumurta')return Math.max(1,Math.round(q))+' adet';return frc(q,FRH)+' adet'}
   if(pid==='sarimsak')return Math.max(1,Math.round(q/5))+' diş';
-  if(MEATS.has(pid))return rg(q<1000?Math.max(100,Math.round(q/50)*50):Math.round(q/100)*100);
+  if(MEATS.has(pid))return rg(q<1000?Math.max(100,Math.ceil(q/50-.15)*50):Math.round(q/100)*100);
   if(CUPG[pid]&&q>=CUPG[pid]*.2)return frc(q/CUPG[pid],FRT)+' su bardağı';
   if((SPOON.has(pid)||pid==='un'||pid==='limon'&&false)&&q<=60){const yk=q/15;return yk<.45?Math.max(1,Math.round(q/5))+' tatlı kaşığı':frc(yk,FRH)+' yemek kaşığı'}
   if(PW[pid]&&q>=PW[pid]*.35)return PW[pid]<60?Math.max(1,Math.round(q/PW[pid]))+' adet':frc(q/PW[pid],FRH)+' adet';
-  if(u==='ml'){if(q<=40)return Math.max(1,Math.round(q/15*2)/2).toLocaleString('tr-TR')+' yemek kaşığı';if(q<500)return frc(q/200,FRT)+' su bardağı';return (q<1000?Math.round(q/50)*50+' ml':nf(Math.round(q/100)/10)+' L')}
+  if(u==='ml'){if(q<=40)return frc(Math.max(.5,q/15),FRH)+' yemek kaşığı';if(q<500)return frc(q/200,FRT)+' su bardağı';return (q<1000?Math.round(q/50)*50+' ml':nf(Math.round(q/100)/10)+' L')}
   if(q<15)return Math.max(5,Math.round(q/5)*5)+' g';if(q<100)return Math.max(25,Math.round(q/25)*25)+' g';if(q<1000)return Math.round(q/50)*50+' g';return rg(Math.round(q/100)*100)}
 /* tarif adımlarındaki yazılı ölçüleri (su, yağ…) kişi sayısına göre ölçekle; tarifler 4 kişilik yazılmış */
 const NUMW={yarım:.5,bir:1,iki:2,üç:3,dört:4,beş:5,altı:6,yedi:7,sekiz:8};
@@ -754,6 +756,7 @@ function tarif(){const list=R.filter(r=>!r.left&&r.m.includes(tf.m)&&(!tf.z||(r.
 
 function ayar(){const st=S.set,upd=PR.updated?new Date(PR.updated):null;const pk=P.filter(p=>p.loose);
   return `${evCard()}<h2>Ayarlar</h2><div class="card"><div class="row"><div class="sp"><b>Zevk profilin</b><div class="mut sm">${st.cuisines.map(c=>CUIS[c]?.[0]).join(', ')} · ${SPICE[st.spice][0]} · ${DIET[st.diet][0]} · ${ZOR[st.zorluk||1][0]} tarifler · ${st.people} kişi · ${tl(st.budget)}/hafta · ${st.meat} akşam et · günde ${st.meals===3?3:2} öğün</div>${st.allergies.length?`<div class="sm" style="margin-top:4px;color:var(--aub)">Alerji: ${st.allergies.map(a=>ALG[a]).join(', ')}</div>`:''}</div><button class="s" id="reob">Düzenle</button></div></div>
+  <h2>Porsiyon</h2><div class="card"><p class="mut sm" style="margin-top:0">Tarifler kişi başı bu büyüklükte hesaplanır; alışveriş listesi ve bütçe de buna göre değişir.</p><div class="seg">${Object.entries(POR).map(([k,v])=>`<button class="${(st.por||'normal')===k?'on':''}" data-por2="${k}">${v[2]}</button>`).join('')}</div><p class="mut sm" style="margin:8px 0 0">${h((POR[st.por]||POR.normal)[3])}</p></div>
   <h2>Öğle yemeği</h2><div class="card"><p class="mut sm" style="margin-top:0">"Plana ekle" seçersen haftalık menü günde 3 öğün (kahvaltı, öğle, akşam) çıkar; öğle malzemeleri alışveriş listesine ve bütçeye girer. "Dolaptan öner" seçersen plana ayrılmayan dolap malzemeleriyle öğle önerileri gösterilir.</p><div class="seg"><button class="${st.meals!==3&&!st.ogle?'on':''}" data-og="0">Kapalı</button><button class="${st.meals!==3&&st.ogle?'on':''}" data-og="1">Dolaptan öner</button><button class="${st.meals===3?'on':''}" data-og="3">Plana ekle</button></div></div>
   <h2>Paketle aldıklarım</h2><div class="card"><p class="mut sm" style="margin-top:0">Tartıyla alamadığın sebze-meyveleri işaretle; plan bunları paket boyutlarına göre hesaplar.</p><div class="chips">${pk.map(p=>`<button class="chip ${st.buy[p.id]==='paket'?'on':''}" data-bk="${p.id}">${h(p.ad)}</button>`).join('')}</div></div>
   <h2>Et, tavuk ve balık</h2><div class="card"><p class="mut sm" style="margin-top:0">Market paketli fiyatları ve Et ve Süt Kurumu'nun sınırlı indirimli ürünleri gerçek alışverişi yansıtmıyor. Kasap modunda bu ürünler aşağıdaki kilo fiyatlarından hesaplanır; kendi kasabının fiyatıyla değiştir.</p>
@@ -776,6 +779,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rv]
   else if(ds.cook){const p=S.plan,d=p.days.find(x=>x.date===today());consume(d[ds.cook],p.people);d[ds.cook+'d']=true;save();render();toast('Afiyet olsun, malzemeler dolaptan düşüldü');leftAsk(d[ds.cook])}
   else if(ds.sw)swap(ds.sw);
   else if(ds.og!==undefined){setMeals(ds.og==='3'?3:2,ds.og==='1')}
+  else if(ds.por2){S.set.por=ds.por2;buildRecipes();if(S.plan){recost();S.plan.por=S.set.por}save();render();toast('Porsiyon: '+POR[ds.por2][2]+(S.plan?' · liste ve maliyet güncellendi':''))}
   else if(ds.ogn){ogOff++;render()}
   else if(ds.lc){e.stopPropagation();consume(ds.lc,Math.max(1,+S.set.people||1));S.hist=[...(S.hist||[]),{r:ds.lc,d:today()}].slice(-200);save();if(S.plan)recost();render();toast('Afiyet olsun, malzemeler dolaptan düşüldü');leftAsk(ds.lc)}
   else if(ds.bm){const[pid,m]=ds.bm.split('|');S.set.buy[pid]=m;save();recost();render();toast(m==='paket'?'Paket boyutuna göre hesaplandı':'Tartıyla hesaplandı')}
@@ -1191,6 +1195,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)notifSync()
   PM=Object.fromEntries(P.map(p=>[p.id,p]));buildRecipes();for(const k of['fav','pin','ban'])S.set[k]=(S.set[k]||[]).filter(id=>RM[id]);if(S.plan&&S.plan.days.some(d=>!RM[d.s]||!RM[d.a]||(S.plan.meals===3&&!RM[d.o])))S.plan=null;
   try{CITIES=(await fetch('data/cities.json',{cache:'no-cache'}).then(r=>r.json())).cities}catch(e){}
   await loadPrices();
+  if(S.plan&&S.plan.days&&S.plan.por!==S.set.por){try{recost();S.plan.por=S.set.por;save(true)}catch(e){}}
   window.__dbg=()=>({S,R,RM,makePlan,allowed,recipeCost,EV});const inv=(location.hash.match(/^#ev=([A-Za-z0-9-]+)/)||[])[1];if(inv)history.replaceState(null,'',location.pathname+'#bugun');addEventListener('hashchange',route);route();
   if(EV.hid)evStart();if(inv&&inv.replace(/-/g,'').toUpperCase()!==EV.hid)setTimeout(()=>evJoinDlg(inv.replace(/-/g,'').toUpperCase()),600);
   if(S.set.v!==4){openOb();if(S.set.v===3||S.set.v===2){ob=S.set.v===2?3:2;rOb()}}else if(!S.set.mealsAsked)setTimeout(askMeals,400);
