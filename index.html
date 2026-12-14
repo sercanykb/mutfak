@@ -730,6 +730,7 @@ body[data-v=liste] .toast{bottom:calc(166px + env(safe-area-inset-bottom))}
 dialog .stick{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
 dialog:has(.rhero){padding:0;overflow:auto}
 dialog:has(.rhero) .credit{margin:8px 0 0}
+@media (pointer:fine){.stack,.cats,.tekl,.week{cursor:grab}}
 </style>
 </head>
 <body>
@@ -1275,6 +1276,14 @@ function editPrice(pid){const p=PM[pid];const d=dialog(`<div class="dlgp"><h3>${
   $('#xo').onclick=()=>{const m=$('#xm').value;S.manual[pid+'|'+m]={pid,m,off:true};save();d.close();render()};
   $('#xr').onclick=()=>{for(const k of Object.keys(S.manual))if(S.manual[k].pid===pid)delete S.manual[k];save();d.close();render()}}
 bind.dolap=()=>{const q=$('#dq');q.oninput=()=>{dq=q.value;const pos=q.selectionStart;render();const n=$('#dq');n.focus();n.setSelectionRange(pos,pos)}};
+(()=>{let el=null,x0=0,s0=0,moved=0;const SEL='.stack,.cats,.tekl,.week';
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const t=e.target.closest(SEL);if(!t||t.scrollWidth<=t.clientWidth)return;el=t;x0=e.clientX;s0=t.scrollLeft;moved=0;e.preventDefault()},true);
+  document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest(SEL))e.preventDefault()},true);
+  document.addEventListener('pointermove',e=>{if(!el)return;const dx=e.clientX-x0;if(Math.abs(dx)>4&&!moved){moved=1;el.style.scrollSnapType='none';el.style.cursor='grabbing';el.style.userSelect='none'}if(moved){el.scrollLeft=s0-dx;e.preventDefault()}});
+  document.addEventListener('pointerup',()=>{if(!el)return;const t=el;el=null;t.style.cursor='';t.style.userSelect='';if(moved){const c=[...t.children];const mid=t.scrollLeft+t.clientWidth/2;let best=null,bd=1e9;for(const k of c){const m=k.offsetLeft+k.offsetWidth/2,d=Math.abs(m-mid);if(d<bd){bd=d;best=k}}
+    t.style.scrollSnapType='';if(best&&t.classList.contains('stack'))t.scrollTo({left:best.offsetLeft+best.offsetWidth/2-t.clientWidth/2,behavior:'smooth'});
+    const kill=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',kill,{capture:true}),50)}});
+  document.addEventListener('wheel',e=>{const t=e.target.closest(SEL);if(!t||t.scrollWidth<=t.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=t.scrollWidth-t.clientWidth;if((e.deltaY<0&&t.scrollLeft<=0)||(e.deltaY>0&&t.scrollLeft>=max-1))return;t.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false})})();
 bind.bugun=()=>{const st=$('#stack');if(!st)return;const f=()=>{const c=st.scrollLeft+st.clientWidth/2;st.querySelectorAll('.sc').forEach(el=>{const m=el.offsetLeft+el.offsetWidth/2,d=Math.min(1,Math.abs(m-c)/el.offsetWidth);el.style.transform=`scale(${1-d*.1})`;el.style.opacity=1-d*.25})};st.onscroll=f;f()};
 bind.tarif=()=>{const q=$('#tq');q.oninput=()=>{tf.q=q.value;const pos=q.selectionStart;render();const n=$('#tq');n.focus();n.setSelectionRange(pos,pos)}};
 bind.ayar=()=>{$('#kf').onsubmit=e=>{e.preventDefault();S.set.kasap={};for(const k of Object.keys(KASAP0)){const v=+$('#kp_'+k).value;if(v>0&&v!==KASAP0[k])S.set.kasap[k]=v}save();if(S.plan)recost();render();toast('Kasap fiyatları kaydedildi')};
@@ -1416,8 +1425,9 @@ function deals(){const out=[];for(const pid of freqPids()){const all=(PR.items[p
     const reg=all.filter(o=>!o.disc).map(o=>o.p/o.pkg).sort((a,b)=>a-b);if(!reg.length)continue;const med=reg[Math.floor(reg.length/2)];
     for(const o of all.filter(o=>o.disc&&S.set.markets.includes(o.m))){const u=o.p/o.pkg,off=1-u/med;if(off>=.12)out.push({pid,m:o.m,t:o.t,p:o.p,pkg:o.pkg,off,key:pid+'|'+o.m+'|'+o.p})}}
   const best={};for(const d of out)if(!best[d.pid]||d.off>best[d.pid].off)best[d.pid]=d;return Object.values(best).sort((a,b)=>b.off-a.off)}
-function dealsHtml(){const ds=deals().slice(0,4);if(!ds.length)return '';
-  return `<h2>İndirimde, sık aldıkların</h2><div class="card">${ds.map(d=>`<div class="pi"><div class="ic dd deal"><b>%${Math.round(d.off*100)}</b><small>ucuz</small></div><div class="sp"><b>${h(PM[d.pid].ad)}</b> · ${tl(d.p)}<div class="mut sm">${h(d.m)} · ${h(d.t)}</div></div></div>`).join('')}<p class="mut sm" style="margin:10px 0 0">Normal fiyatların ortasına göre hesaplandı. Fiyatlar her sabah güncellenir.</p></div>`}
+function dealsHtml(){const real=(S.spend||[]).some(sp=>(sp.items||[]).some(i=>i.pid))||(S.hist||[]).some(x=>x.d<=today()&&x.d>=addD(today(),-60)&&S.plan&&x.d<S.plan.start);
+  const inList=new Set(S.plan?S.plan.buys.filter(b=>!b.got).map(b=>b.pid):[]);let ds=deals();if(!real)ds=ds.filter(d=>inList.has(d.pid));ds=ds.slice(0,4);if(!ds.length)return '';
+  return `<h2>${real?'İndirimde, sık aldıkların':'Listendekilerde indirim'}</h2><div class="card">${ds.map(d=>`<div class="pi"><div class="ic dd deal"><b>%${Math.round(d.off*100)}</b><small>ucuz</small></div><div class="sp"><b>${h(PM[d.pid].ad)}</b> · ${tl(d.p)}<div class="mut sm">${h(d.m)} · ${h(d.t)}</div></div></div>`).join('')}<p class="mut sm" style="margin:10px 0 0">Normal fiyatların ortasına göre hesaplandı. Fiyatlar her sabah güncellenir.</p></div>`}
 
 /* ================= Yemeğe puan ================= */
 function rateAsk(id,force){const r=RM[id];if(!r)return;S.set.rate=S.set.rate||{};const old=S.set.rate[id];if(old&&!force)return;
