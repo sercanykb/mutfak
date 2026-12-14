@@ -332,6 +332,15 @@ details summary{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .opt b{font-weight:600}.opt.on{border-color:var(--ink);background:#F1EEE6;box-shadow:inset 0 0 0 1px var(--ink)}.opt.on b{color:var(--ink)}
 
 .evcode{font-family:var(--serif);font-size:34px;line-height:1.1;letter-spacing:.04em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+
+.fisb{display:inline-flex;align-items:center;gap:7px}.fisb svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.fr{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.fr.off{opacity:.55}
+.fc input{width:22px;height:22px;accent-color:var(--acc);margin-top:2px}
+.fn{flex:1;font-size:13.5px;font-family:ui-monospace,Menlo,monospace;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fp{font-variant-numeric:tabular-nums;white-space:nowrap}
+.f3x{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1.2fr);gap:6px;margin-top:7px}.f3x select,.f3x input{padding:8px;font-size:14px}
+.f3x select:only-child{grid-column:1/-1}
+.qw{display:flex;align-items:center;gap:4px}.qw span{font-size:12px;color:var(--mut)}
+.raw{white-space:pre-wrap;font-size:11.5px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:240px;overflow:auto}
 /* SKT girişi */
 .sktc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:6px;font-weight:400}
 .sktc .ico{width:42px;height:42px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--safbg)}
@@ -399,7 +408,7 @@ const trlc=s=>String(s||'').toLocaleLowerCase('tr');
 
 /* ================= durum + kayıt (telefonun kendi hafızası) ================= */
 const KEY='mutfak-v2';
-const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[]};
+const DEF={set:{budget:2500,people:2,markets:['BİM','A101','ŞOK','Migros'],alertDays:2,waste:3,meat:3,allergies:[],avoid:[],fav:[],pin:[],ban:[],wish:'',zorluk:1,city:'antalya',etKaynak:'kasap',ogle:false,meals:2,mealsAsked:false,kasap:{},cuisines:['turk','ege','akdeniz'],spice:1,diet:'dengeli',v:0,onboarded:false,buy:{}},pantry:[],plan:null,custom:[],manual:{},hist:[],spend:[]};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};S.set={...DEF.set,...S.set};S.set.buy=S.set.buy||{}}catch(e){S=structuredClone(DEF)}
 const save=(noSync)=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Kaydedilemedi: hafıza dolu')}if(!noSync&&typeof evQueue==='function')evQueue()};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -658,7 +667,7 @@ function vPlan(){const p=S.plan;if(!p)return `<h2>Haftalık plan</h2><div class=
 
 function liste(){const p=S.plan;if(!p||!p.buys.length)return `<h2>Alışveriş listesi</h2><div class="card empty">${p?'Bu hafta almana gerek yok, dolap yetiyor.':'Önce plan çıkar.'}</div>`;
   const by={};p.buys.forEach((b,i)=>(by[b.market]=by[b.market]||[]).push([b,i]));const mc=['var(--tom)','var(--oli)','var(--aub)','var(--tea)','var(--saf)','var(--sky)'];
-  let o=`<h2>Alışveriş listesi</h2><div class="card"><div class="row"><b class="sp" style="font-size:19px">Toplam ${tl(p.cost)}</b><button class="p s" id="got">İşaretlileri dolaba ekle</button></div><p class="mut sm" style="margin:8px 0 0">Ürüne dokununca aldığın gerçek miktarı ve son tüketim tarihini girip dolaba ekleyebilirsin. Sebze-meyvede "tartı" ya da "paket" seç; liste ona göre yeniden hesaplanır.</p>`;
+  let o=`<h2>Alışveriş listesi</h2><div class="card"><div class="row"><b class="sp" style="font-size:19px">Toplam ${tl(p.cost)}</b><button class="p s" id="got">İşaretlileri dolaba ekle</button><button class="s fisb" id="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button></div><p class="mut sm" style="margin:8px 0 0">Ürüne dokununca aldığın gerçek miktarı ve son tüketim tarihini girip dolaba ekleyebilirsin. Sebze-meyvede "tartı" ya da "paket" seç; liste ona göre yeniden hesaplanır.</p>`;
   Object.entries(by).forEach(([m,arr],j)=>{o+=`<div class="mk"><i style="background:${mc[j%mc.length]}"></i>${h(m)}<span class="sp"></span><span class="q">${tl(arr.reduce((s,[b])=>s+b.n*b.price,0))}</span></div>`;
     o+=arr.sort((x,y)=>x[0].day-y[0].day).map(([b,i])=>{const P0=PM[b.pid];const mode=S.set.buy[b.pid]||'tarti';return `<div class="li"><input type="checkbox" data-b="${i}" ${b.got?'checked disabled':''} aria-label="${h(P0.ad)}"><div class="sp" data-bi="${i}" style="cursor:pointer"><b>${h(P0.ad)}</b> <span class="mut sm">${b.loose?h(fqh(b.pid,b.pkg))+' · tartıyla':b.n+' paket × '+fq(b.pkg,P0.u)}</span><div class="mut sm">${b.title&&!/Elle|Tahmini|Başlangıç/.test(b.title)?h(b.title)+' · ':''}${b.day?GUN[pd(addD(p.start,b.day)).getDay()]+' günü taze al':'Hafta başı'}${P0.fz?' · eve gelince porsiyonla, dondur':''}${b.got?' · dolapta':''}</div>${P0.loose?`<div class="seg" style="margin-top:6px"><button class="${mode==='tarti'?'on':''}" data-bm="${b.pid}|tarti">Tartıyla</button><button class="${mode==='paket'?'on':''}" data-bm="${b.pid}|paket">Paketle</button></div>`:''}</div><span class="q">${tl(b.n*b.price)}</span></div>`}).join('')});
   return o+'</div><p class="mut sm">Çabuk bozulanlar kullanılacağı gün alınacak şekilde ayrı yazıldı, böylece dolapta çürümez.</p>'}
@@ -669,7 +678,7 @@ function dolap(){const items=S.pantry.map(it=>({it,st:stat(it)})).filter(x=>!dq|
   const row=({it,st})=>`<div class="pi"><span class="ic st" style="background:${col(st)}"></span><div class="sp"><b>${h(it.name)}</b><div class="mut sm">${h(it.pid?fqh(it.pid,it.qty):fq(it.qty,it.u))}${it.pkg?' · paket '+fq(it.pkg,it.u):''} · ${st.t}${isFrz(it)?' · dondurucuda':''}${it.open?' · açık':''}${isHas(it)&&!it.skt?' · <span style="color:var(--saf);font-weight:700">tarih tahmini</span>':''}</div></div><div class="qb"><button data-half="${h(it.id)}">Yarısı</button><button data-done="${h(it.id)}">Bitti</button><button data-ed="${h(it.id)}" aria-label="Düzenle">✎</button></div></div>`;
   const soon=items.filter(x=>x.st.d<=S.set.alertDays),rest=items.filter(x=>x.st.d>S.set.alertDays);
   const ns=needSkt();
-  return `<h2>Dolabım</h2><div class="row" style="margin-bottom:12px"><button class="p" id="addp">+ Ürün ekle</button><input id="dq" placeholder="Dolapta ara" value="${h(dq)}" style="flex:1;min-width:150px"></div>
+  return `<h2>Dolabım</h2><div class="row" style="margin-bottom:12px"><button class="p" id="addp">+ Ürün ekle</button><button id="fisb" class="fisb"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Fiş okut</button><input id="dq" placeholder="Dolapta ara" value="${h(dq)}" style="flex:1;min-width:150px"></div>
   <button class="sktc ${ns.length?'':'done'}" id="sktb"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/></svg></span><span class="sp"><b>Son kullanma tarihleri</b><span>${ns.length?ns.length+' hassas ürünün tarihi tahmini · '+h(ns.slice(0,3).map(x=>x.name).join(', '))+(ns.length>3?'…':''):'Süt, et, peynir gibi hassas ürünlerin tarihleri girildi'}</span></span>${ns.length?`<em>${ns.length}</em>`:''}<svg class="ch" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   ${soon.length?`<div class="card" style="border-left:5px solid var(--saf)"><h3 style="margin-bottom:4px">Önce bunları kullan</h3>${soon.map(row).join('')}</div>`:''}
   <div class="card" style="margin-top:14px">${rest.length?rest.map(row).join(''):(soon.length?'<div class="empty">Başka ürün yok.</div>':'<div class="empty">Dolap boş. Evdekileri ekle, plan önce onları kullansın.</div>')}</div>
@@ -720,6 +729,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-rv]
   else if(ds.ek){S.set.etKaynak=ds.ek;save();if(S.plan)recost();render();toast(ds.ek==='kasap'?'Et, tavuk ve balık kasap fiyatından hesaplanıyor':'Market fiyatları kullanılıyor')}
   else if(t.id==='newr')editRecipe();
   else if(t.id==='addp')addItem();
+  else if(t.id==='fisb')fisStart();
   else if(t.id==='evc')evCreate();
   else if(t.id==='evj')evJoinDlg();
   else if(t.id==='evs')evShare();
@@ -833,7 +843,7 @@ function askMeals(){const d=dialog(`<div class="dlgp"><h3>Öğle yemeğini de pl
 /* ================= Ortak dolap: Firebase ile iki telefon aynı veri ================= */
 const FBC={apiKey:"AIzaSyDJ44tgfz-B-CRKtkdbZBzNZbowO15FOR0",authDomain:"mutfak-sercan.firebaseapp.com",projectId:"mutfak-sercan",appId:"1:335714540346:web:5f2bee50515d9cabeece03"};
 const FV='10.12.2',FB=n=>`https://www.gstatic.com/firebasejs/${FV}/firebase-${n}.js`;
-const SK=['set','plan','custom','manual','hist'];
+const SK=['set','plan','custom','manual','hist','spend'];
 const DEV=(()=>{let d='';try{d=localStorage.getItem('mutfak-cihaz')||'';if(!d){d=uid();localStorage.setItem('mutfak-cihaz',d)}}catch(e){}return d})();
 const EV={hid:(()=>{try{return localStorage.getItem('mutfak-ev')||''}catch(e){return ''}})(),st:'off',fb:null,last:null,unsub:null,t:0,at:0,ref:null};
 const fmtCode=c=>c.replace(/(.{4})(?=.)/g,'$1-');
@@ -878,6 +888,60 @@ function evJoinDlg(pre){const has=S.pantry.length||S.plan;const d=dialog(`<div c
 function evCard(){if(!EV.hid)return `<h2>Ortak dolap</h2><div class="card"><p class="mut sm" style="margin-top:0">Eşinle aynı dolabı, planı ve alışveriş listesini görmek için bir ev oluştur ya da eşinin gönderdiği kodla katıl. Veriler buluta da yedeklenir; telefon değişse de kaybolmaz.</p><div class="row"><button class="p" id="evc">Ev oluştur</button><button id="evj">Kodla katıl</button></div></div>`;
   return `<h2>Ortak dolap</h2><div class="card"><div class="mut sm">Ev kodu</div><div class="evcode">${h(fmtCode(EV.hid))}</div><div class="mut sm" id="evst">${h(evStatus())}</div><p class="sm" style="margin:12px 0">Bu kodu eşine gönder; kendi telefonunda Ayarlar → Ortak dolap → Kodla katıl'a yazsın ya da davet bağlantısına dokunsun.</p><div class="row"><button class="p" id="evs">Daveti paylaş</button><span class="sp"></span><button class="s" id="evl">Bu telefonu çıkar</button></div></div>`}
 addEventListener('online',()=>{if(EV.hid&&EV.st==='err')evStart()});
+
+/* ================= Market fişi okutma (telefonda, Tesseract ile) ================= */
+const fold=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i');
+const num=x=>{x=String(x).trim();if(/,\d{1,3}$/.test(x))return +x.replace(/\./g,'').replace(',','.');return +x.replace(/,/g,'')};
+let RXC=null;function rxProducts(){if(RXC)return RXC;RXC=P.map(p=>{let inc=null,exc=null;try{inc=new RegExp(fold(p.inc||p.ad),'i')}catch(e){}try{exc=p.exc?new RegExp(fold(p.exc),'i'):null}catch(e){}return{p,inc,exc}});return RXC}
+const FISAL={sut:['sut'],yogurt:['yog','yogurt'],peynir:['b.peynir','beyaz pey','peynir'],kasar:['kasar'],yumurta:['yumurta','yum.'],domates:['dom.','domates'],salatalik:['salat','hiyar'],biber:['biber','sivri'],sogan:['sogan','kuru sog'],patates:['patates'],kiyma:['kiyma','kıyma'],kusbasi:['kusbasi','kuşbaşı'],tavukgogus:['gogus','fileto'],tavukbut:['but','baget'],tereyag:['tereyag'],ekmek:['ekmek'],makarna:['makarna','spagetti','penne'],pirinc:['pirinc','baldo','osmancik'],bulgur:['bulgur'],yag:['aycicek','ayc.yag'],zeytinyagi:['zeytinyag','z.yag'],salca:['salca'],un:[' un ','un 1','un 2','un 5']};
+function matchProd(name){const n=' '+fold(name)+' ';for(const{p,inc,exc}of rxProducts())if(inc&&inc.test(n)&&!(exc&&exc.test(n)))return p;
+  for(const[id,ws]of Object.entries(FISAL))if(PM[id]&&ws.some(w=>n.includes(w)))return PM[id];
+  for(const p of P){const w=fold(p.ad).split(/[\s(/]/)[0];if(w.length>=4&&n.includes(w))return p}return null}
+function sizeOf(name,p){const n=fold(name).replace(/(\d),(\d)/g,'$1.$2');let m;
+  if(p&&p.u==='adet'){m=n.match(/(\d{1,2})\s*'?\s*(li|lu|lı|adet|ad)\b/);return m?+m[1]:0}
+  m=n.match(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/);if(!m)return 0;let v=+m[1];if(['kg','lt','l'].includes(m[2]))v*=1000;if(m[2]==='cl')v*=10;return Math.round(v)}
+function parseFis(txt){const L=txt.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[];let total=0,store='',pend=null;
+  const skip=/toplam|topkdv|\bkdv|nakit|kredi|\bkart\b|para ust|ara top|fis no|tarih|saat|z no|\beku\b|mersis|vergi|v\.d|tel:|adres|tesekkur|iade|banka|onay|\bref\b|\bpos\b|poset|sicil|ettn|kasiyer|\bkasa\b|odeme|bonus|puan|indirim|kampanya/;
+  for(const raw of L){const l=fold(raw);
+    if(!store){const s=[['bim','BİM'],['a101','A101'],['a 101','A101'],['sok ','ŞOK'],['migros','Migros'],['carrefour','CarrefourSA'],['tarim kredi','Tarım Kredi'],['hakmar','Hakmar'],['file ','File']].find(([k])=>(l+' ').includes(k));if(s)store=s[1]}
+    const tm=l.match(/(genel\s*)?toplam\s*[:*]?\s*\*?\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/);if(tm&&!/ara\s*top|topkdv|kdv/.test(l)){total=num(tm[2]);continue}
+    const wq=l.match(/(\d+[.,]\d{1,3}|\d+)\s*(kg|ad|adet)\s*[x*×]\s*(\d+[.,]\d{2})/);if(wq&&!/[a-z]{3,}/.test(l.replace(/kg|adet|ad/g,''))){pend={q:num(wq[1]),u:wq[2],up:num(wq[3])};continue}
+    const pm=raw.match(/^(.*?)\s*(?:%\s?\d{1,2})?\s*[*x×]\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$/i)||raw.match(/^(.{3,}?)\s+(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$/);
+    if(!pm||skip.test(l))continue;
+    let nm=pm[1].replace(/\s+[%xk4]\s?\d{1,2}\s*$/i,'').replace(/%\s?\d{1,2}/g,'').replace(/[*#]+/g,' ').replace(/\s{2,}/g,' ').trim();
+    if(nm.length<3||!/[a-zçğıöşü]{2}/i.test(nm))continue;
+    out.push({name:nm,price:num(pm[2]),wq:pend});pend=null}
+  return{items:out,total,store}}
+async function prepImg(file){const bmp=await createImageBitmap(file);const sc=Math.min(1.6,2200/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);const im=x.getImageData(0,0,c.width,c.height),d=im.data;
+  for(let i=0;i<d.length;i+=4){let g=.3*d[i]+.59*d[i+1]+.11*d[i+2];g=(g-128)*1.5+140;g=g<0?0:g>255?255:g;d[i]=d[i+1]=d[i+2]=g}x.putImageData(im,0,0);return c}
+let TLOAD=null;const loadTess=()=>TLOAD||(TLOAD=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{TLOAD=null;rej()};document.head.appendChild(sc)}));
+async function ocrFis(file,prog){await loadTess();const img=await prepImg(file);const w=await Tesseract.createWorker('tur',1,{logger:m=>{if(m.status==='recognizing text')prog(.15+m.progress*.85);else if(/load|init/.test(m.status||''))prog(.05+(m.progress||0)*.1)}});
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(img);await w.terminate();return data.text}
+function fisStart(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)fisRun(f)};inp.click()}
+async function fisRun(file){const d=dialog(`<div class="dlgp"><h3>Fiş okunuyor</h3><p class="mut sm">Fotoğraf telefonda işleniyor, hiçbir yere gönderilmiyor. İlk seferde okuma dosyası indirildiği için biraz sürebilir.</p><div class="meter" style="margin:18px 0 8px"><i id="fsp" style="width:3%"></i></div><div class="mut sm" id="fst">Hazırlanıyor…</div></div>`);
+  let txt='';try{txt=await ocrFis(file,v=>{const b=$('#fsp');if(b)b.style.width=Math.round(v*100)+'%';const t=$('#fst');if(t)t.textContent=v<.15?'Okuma dosyası yükleniyor…':'Satırlar okunuyor… %'+Math.round(v*100)})}catch(e){d.innerHTML=`<div class="dlgp"><h3>Fiş okunamadı</h3><p class="mut">İnternet bağlantısı gerekiyor (ilk seferde okuma dosyası indiriliyor). Bağlantını kontrol edip tekrar dene.</p><button data-close>Kapat</button></div>`;return}
+  fisReview(parseFis(txt),txt,d)}
+function fisReview(r,txt,d){const it=r.items.map((x,i)=>{const p=matchProd(x.name);let q=0;
+    if(p){if(x.wq&&x.wq.u==='kg'&&p.u!=='adet')q=Math.round(x.wq.q*1000);else{const sz=sizeOf(x.name,p);const n=x.wq&&x.wq.u!=='kg'?x.wq.q:1;q=sz?sz*n:(p.u==='adet'?(p.id==='yumurta'?10:1)*n:0);if(!q){const o=opts(p.id);q=o.length?o[0].pkg*n:(p.u==='adet'?n:500)}}}
+    return{...x,i,pid:p?p.id:'',q,on:!!p,exp:p?addD(today(),p.raf):''}});
+  const sum=it.reduce((a,x)=>a+x.price,0);
+  const draw=()=>{d.innerHTML=`<div class="dlgp fisr"><div class="row" style="align-items:flex-start"><div class="sp"><h3>Fişten okunanlar</h3><p class="mut sm" style="margin:4px 0 0">${r.store?h(r.store)+' · ':''}${it.length} satır · okunan ${tl(sum)}${r.total?' · fiş toplamı '+tl(r.total):''}</p></div><button class="xb" data-close aria-label="Kapat">×</button></div>
+    ${it.length?'':'<div class="empty">Fişte ürün satırı bulamadım. Fişi düz bir zeminde, gölge düşürmeden ve yakından tekrar çek.</div>'}
+    ${it.map(x=>{const p=PM[x.pid];return `<div class="fr ${x.on?'':'off'}" data-fi="${x.i}"><label class="fc"><input type="checkbox" ${x.on?'checked':''} data-fo="1"></label><div class="sp"><div class="row" style="gap:8px;flex-wrap:nowrap"><span class="fn">${h(x.name)}</span><b class="fp">${tl(x.price)}</b></div>
+      <div class="f3x"><select data-fpid="1"><option value="">— dolaba ekleme —</option>${P.map(q=>`<option value="${q.id}" ${q.id===x.pid?'selected':''}>${h(q.ad)}</option>`).join('')}</select>${p?`<div class="qw"><input type="number" inputmode="decimal" step="any" value="${x.q}" data-fq="1"><span>${p.u}</span></div><input type="date" value="${x.exp}" data-fe="1" aria-label="Son tüketim">`:''}</div></div></div>`}).join('')}
+    <details style="margin-top:14px"><summary>Okunan ham metin</summary><pre class="raw">${h(txt)}</pre></details>
+    <div class="stick" style="margin:0 -18px -22px"><button class="p" id="fsok" style="flex:1">${it.filter(x=>x.on&&x.pid).length} ürünü dolaba ekle · harcamayı kaydet</button></div></div>`};
+  const row=e=>it[+e.target.closest('[data-fi]').dataset.fi];
+  d.onchange=e=>{const x=e.target.closest('[data-fi]')&&row(e);if(!x)return;const t=e.target;
+    if(t.dataset.fo){x.on=t.checked;draw()}else if(t.dataset.fpid){x.pid=t.value;const p=PM[x.pid];x.on=!!p;if(p){x.q=sizeOf(x.name,p)||(opts(p.id)[0]||{}).pkg||(p.u==='adet'?1:500);x.exp=addD(today(),p.raf)}draw()}
+    else if(t.dataset.fq)x.q=+t.value||0;else if(t.dataset.fe){x.exp=t.value;x.skt=true}};
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){d.close();return}
+    if(b.id==='fsok'){const nw=[];let n=0;for(const x of it){if(!x.on||!x.pid||!(x.q>0))continue;const o=addPantry(x.pid,x.q,x.exp,null,0,!!x.skt);if(isHas(o)&&!x.skt)nw.push(o.id);n++;
+        if(S.plan){const b2=S.plan.buys.find(b=>b.pid===x.pid&&!b.got);if(b2)b2.got=true}}
+      S.spend=[...(S.spend||[]),{id:uid(),d:today(),m:r.store||'',t:r.total||sum,items:it.filter(x=>x.price>0).map(x=>({n:x.name,p:x.price,pid:x.pid||null}))}].slice(-400);
+      save();d.close();render();toast(`${n} ürün dolaba eklendi · ${tl(r.total||sum)} harcama kaydedildi`);if(nw.length)setTimeout(()=>sktPanel(nw),400)}};
+  draw()}
 
 /* ================= SKT girişi: tarihi hassas ürünler ================= */
 // o: açıldıktan sonra kaç gün dayanır · f: dondurulmazsa buzdolabında kaç gün
