@@ -1081,41 +1081,70 @@ const FISAL={sut:['sut'],yogurt:['yog','yogurt'],peynir:['b.peynir','beyaz pey',
 function matchProd(name){const n=' '+fold(name)+' ';for(const{p,inc,exc}of rxProducts())if(inc&&inc.test(n)&&!(exc&&exc.test(n)))return p;
   for(const[id,ws]of Object.entries(FISAL))if(PM[id]&&ws.some(w=>n.includes(w)))return PM[id];
   for(const p of P){const w=fold(p.ad).split(/[\s(/]/)[0];if(w.length>=4&&n.includes(w))return p}return null}
-function sizeOf(name,p){let n=fold(name).replace(/(\d),(\d)/g,'$1.$2');n=n.replace(/\b(\d{2,4})[6g]\b/g,'$1 g').replace(/(^|\s)[il|]\s?l\b/g,'$11 l').replace(/(\d)\s*(lt|l)\b/g,'$1 l');let m;
+function sizeOf(name,p){let n=fold(name).replace(/(\d),(\d)/g,'$1.$2').replace(/\b([0-9bolsz]{2,4})\s*(g|gr|kg|ml|lt|l)\b/g,(m,a,u)=>/\d/.test(a)?a.replace(/b|s/g,'5').replace(/o/g,'0').replace(/l/g,'1').replace(/z/g,'7')+' '+u:m).replace(/(^|\s)[il|]\s?(kg|lt|l)\b/g,'$11 $2');n=n.replace(/\b(\d{2,4})[6g]\b/g,'$1 g').replace(/(^|\s)[il|]\s?l\b/g,'$11 l').replace(/(\d)\s*(lt|l)\b/g,'$1 l');let m;
   if(p&&p.u==='adet'){m=n.match(/(\d{1,2})\s*'?\s*(li|lu|lı|adet|ad)\b/);return m?+m[1]:0}
   m=n.match(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|l|ml|cl)\b/);if(!m)return /\skg\s*$/.test(n)?1000:0;let v=+m[1];if(['kg','lt','l'].includes(m[2]))v*=1000;if(m[2]==='cl')v*=10;return Math.round(v)}
-function parseFis(txt){const L=txt.split(/\n/).map(x=>x.trim().replace(/[¥#+×]\s*(?=\d)/g,'*').replace(/(\d)[oO](?=\d|\b)/g,'$10').replace(/(\d)\s*[.,]\s*(\d{2})\b/g,'$1,$2').replace(/\s*TL\s*$/i,'')).filter(Boolean),out=[];let total=0,store='',pend=null;
-  const skip=/toplam|topkdv|\bkdv|nakit|kredi|\bkart\b|para ust|ara top|fis no|tarih|saat|z no|\beku\b|mersis|vergi|v\.d|tel:|adres|tesekkur|iade|banka|onay|\bref\b|\bpos\b|poset|sicil|ettn|kasiyer|\bkasa\b|odeme|bonus|puan|indirim|kampanya/;
-  for(const raw of L){const l=fold(raw);
-    if(!store){const s=[['bim','BİM'],['a101','A101'],['a 101','A101'],['sok ','ŞOK'],['migros','Migros'],['carrefour','CarrefourSA'],['tarim kredi','Tarım Kredi'],['hakmar','Hakmar'],['file ','File']].find(([k])=>(l+' ').includes(k));if(s)store=s[1]}
-    const tm=l.match(/(genel\s*)?toplam\s*[:*]?\s*\*?\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/);if(tm&&!/ara\s*top|topkdv|kdv/.test(l)){total=num(tm[2]);continue}
-    const wq=l.match(/(\d+[.,]\d{1,3}|\d+)\s*(kg|ad|adet)\s*[x*×]\s*(\d+[.,]\d{2})/);if(wq&&!/[a-z]{3,}/.test(l.replace(/kg|adet|ad/g,''))){pend={q:num(wq[1]),u:wq[2],up:num(wq[3])};continue}
-    const pm=raw.match(/^(.*?)\s*(?:%\s?\d{1,2})?\s*[*x×]\s*(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$/i)||raw.match(/^(.{3,}?)\s+(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})\s*$/);
-    if(!pm||skip.test(l))continue;
-    let nm=pm[1].replace(/[\s—–-]+$/,'').replace(/\s+[*%xks4]?\s?\d{1,2}[\s—–-]*$/i,'').replace(/%\s?\d{1,2}/g,'').replace(/[*#]+/g,' ').replace(/\s{2,}/g,' ').trim();
-    if(nm.length<3||!/[a-zçğıöşü]{2}/i.test(nm))continue;
-    out.push({name:nm,price:num(pm[2]),wq:pend});pend=null}
-  return{items:out,total,store}}
-async function prepImg(file){const bmp=await createImageBitmap(file);const sc=Math.min(2,1800/Math.min(bmp.width,bmp.height),2600/Math.max(bmp.width,bmp.height));const W=Math.round(bmp.width*sc),H=Math.round(bmp.height*sc);
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(bmp,0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data,g=new Float32Array(W*H);
+const OCRD={o:['0'],O:['0'],D:['0'],Q:['0'],l:['1'],I:['1'],i:['1'],'|':['1'],j:['1'],z:['2'],Z:['2'],E:['3'],A:['4'],h:['4'],s:['5'],S:['5'],b:['6','5','8'],G:['6'],T:['7'],'/':['7','1'],f:['7','1'],t:['7','1'],B:['8'],g:['9'],q:['9']};
+function priceCands(tok){tok=tok.replace(/\s/g,'').replace('.',',');if(!/^[^,]{1,4},[^,]{2}$/.test(tok))return[];let res=[''];
+  for(const ch of tok){const opts=/\d/.test(ch)||ch===','?[ch]:(OCRD[ch]||null);if(!opts)return[];const nx=[];for(const r of res)for(const o of opts)nx.push(r+o);res=nx.slice(0,32)}
+  return [...new Set(res.map(num).filter(v=>v>0&&v<20000))]}
+function parseFis(txt){const out=[];let total=0,store='',pend=null,done=false;
+  const PT=/(?:^|[\s*x×X])([0-9A-WYZa-wyz/|][0-9A-Za-z/|]{0,3}\s?[.,]\s?[0-9A-Za-z/|]{2})(?:\s+[^\s\d,]{1,4}){0,2}\s*$/;
+  const skip=/topkdv|\bkdv|nakit|kredi|\bkart|para ust|ara top|fis no|tarih|saat|z no|\beku\b|mersis|vergi|\bvdb\b|v\.d|tel:|adres|tesekkur|iade|banka|onay|\bref\b|\bpos\b|poset|sicil|ettn|etin|kasiyer|\bkasa\b|odeme|bonus|puan|indirim|kampanya|fatura|bilgi fis|mukellef|\bmah\b|\bcad\b|\bsok\b|\bno\s*:|gs no/;
+  for(const raw0 of txt.split(/\n/)){let raw=raw0.replace(/[“”"'`$!&#¥]/g,' ').replace(/(\d)\s*[.,]\s*(\d{2})(?!\d)/g,'$1,$2').replace(/\s+/g,' ').trim();
+    raw=raw.replace(/^(?:\S{1,2}\s+)(?=[A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü.]{2,})/,'');if(!raw)continue;const l=fold(raw);
+    if(!store){const st=[['bim','BİM'],['a101','A101'],['a 101','A101'],['sok ','ŞOK'],['migros','Migros'],['carrefour','CarrefourSA'],['tarim kredi','Tarım Kredi'],['hakmar','Hakmar'],['file ','File']].find(([k])=>(l+' ').includes(k));if(st)store=st[1]}
+    if(done)continue;
+    const pm=raw.match(PT);
+    if(/^t[o0]p\s?[l1i][a4]/.test(l)||/\bgenel toplam\b/.test(l)){const c=pm?priceCands(pm[1]):[];if(c.length){total=c[0];done=true}continue}
+    const wq=l.match(/^(\d+[.,]\d{1,3})\s*k\S{0,2}\s*[x×*%4.]{0,2}\s+(\d+[.,]\d{2})/)||l.match(/^(\d+)\s*(?:ad|adet)\s*[x×*]\s*(\d+[.,]\d{2})/);
+    if(wq&&!/[a-z]{4,}/.test(l.replace(/\b(kg|ka|kq|adet)\b/g,''))){pend={q:num(wq[1]),u:/k/.test(wq[0].replace(/\d/g,''))&&!/ad/.test(wq[0])?'kg':'ad',up:num(wq[2])};continue}
+    if(!pm||skip.test(l)||/^t[o0]p\s?k/.test(l))continue;
+    let cands=priceCands(pm[1]);if(!cands.length)continue;
+    let nm=raw.slice(0,pm.index).replace(/[\s*x×X]+$/,'');
+    const tk=nm.split(' ');while(tk.length>1&&(/^[%*xzsay]?[0-9il1)]{1,2}\)?$/i.test(tk[tk.length-1])||/^\S{1,2}\)$/.test(tk[tk.length-1])||tk[tk.length-1].length<=2&&!/\d/.test(tk[tk.length-1])&&!/^(g|gr|kg|ml|lt|l|cl)$/i.test(tk[tk.length-1])))tk.pop();nm=tk.join(' ').replace(/%\s?\d{1,2}/g,'').trim();
+    if(nm.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g,'').length<3)continue;
+    const tok=pm[1].replace(/\s/g,'');if(/^1\d/.test(tok))cands.push(...priceCands(tok.slice(1)));
+    if(pend&&pend.u==='kg')cands.push(Math.round(pend.q*pend.up*100)/100);
+    out.push({name:nm,price:cands[0],cands:[...new Set(cands)],wq:pend});pend=null}
+  // fiyatlar toplamı tutmuyorsa: OCR'ın karıştırdığı rakam ihtimallerini toplamla eşleştir
+  const tgt=Math.round(total*100),S=out.reduce((a,x)=>a+Math.round(x.price*100),0);
+  if(total&&out.length&&S!==tgt&&out.reduce((p,x)=>p*x.cands.length,1)<=20000){let found=null;
+    for(const tol of[0,2]){const rec=(k,acc,ch)=>{if(found)return;if(k===out.length){if(Math.abs(acc-tgt)<=tol)found=ch.slice();return}for(const v of out[k].cands){ch.push(v);rec(k+1,acc+Math.round(v*100),ch);ch.pop();if(found)return}};rec(0,0,[]);if(found)break}
+    if(found)found.forEach((v,k)=>out[k].price=v)}
+  return{items:out.map(({cands,...x})=>x),total,store}}
+function cropPaper(bmp){const S0=Math.min(1,500/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*S0),hh=Math.round(bmp.height*S0);
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');x.drawImage(bmp,0,0,w,hh);const d=x.getImageData(0,0,w,hh).data;
+  // kâğıt: parlak ve renksiz pikseller
+  const hist=new Array(256).fill(0),L=new Uint8Array(w*hh),Sat=new Uint8Array(w*hh);
+  for(let i=0,j=0;i<d.length;i+=4,j++){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);L[j]=(r*.3+g*.59+b*.11)|0;Sat[j]=mx?((mx-mn)*255/mx)|0:0;hist[L[j]]++}
+  let tot=w*hh,sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];let sB=0,wB=0,best=0,th=128;for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;th=t}}
+  const P=j=>L[j]>th*.8&&Sat[j]<80;const col=new Float32Array(w),row=new Float32Array(hh);
+  for(let y=0;y<hh;y++)for(let xx=0;xx<w;xx++)if(P(y*w+xx)){col[xx]++;row[y]++}
+  const span=(a,n,len)=>{let s0=0,e0=n-1;while(s0<n&&a[s0]/len<.3)s0++;while(e0>s0&&a[e0]/len<.3)e0--;return[s0,e0]};
+  const[x0,x1]=span(col,w,hh),[y0,y1]=span(row,hh,w);
+  if(x1-x0<w*.25||y1-y0<hh*.25)return null;const mx=Math.round(w*.015),my=Math.round(hh*.01);const X0=Math.max(0,x0-mx),X1=Math.min(w-1,x1+mx),Y0=Math.max(0,y0-my),Y1=Math.min(hh-1,y1+my);
+  return{x:X0/S0,y:Y0/S0,w:(X1-X0+1)/S0,h:(Y1-Y0+1)/S0}}
+async function prepImg(file){const bmp=await createImageBitmap(file);const cr=cropPaper(bmp)||{x:0,y:0,w:bmp.width,h:bmp.height};
+  const sc=Math.min(2.2,1600/cr.w,3200/cr.h);const W=Math.round(cr.w*sc),H=Math.round(cr.h*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,W,H);const im=x.getImageData(0,0,W,H),d=im.data,g=new Float32Array(W*H);
   for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=.3*d[i]+.59*d[i+1]+.11*d[i+2];
-  // gölge ve soluk termal kâğıt için yerel eşikleme (Sauvola benzeri, integral görüntü)
   const I=new Float64Array((W+1)*(H+1)),I2=new Float64Array((W+1)*(H+1));
   for(let y=0;y<H;y++){let s1=0,s2=0;for(let xx=0;xx<W;xx++){const v=g[y*W+xx];s1+=v;s2+=v*v;const o=(y+1)*(W+1)+xx+1;I[o]=I[o-W-1]+s1;I2[o]=I2[o-W-1]+s2}}
-  const r=Math.max(12,Math.round(Math.min(W,H)/40));
+  const r=Math.max(14,Math.round(W/30));
   for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H-1,y+r);for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-r),x1=Math.min(W-1,xx+r),n=(x1-x0+1)*(y1-y0+1);
     const a=(y1+1)*(W+1)+x1+1,b=y0*(W+1)+x1+1,cc=(y1+1)*(W+1)+x0,dd=y0*(W+1)+x0;const m=(I[a]-I[b]-I[cc]+I[dd])/n,v2=(I2[a]-I2[b]-I2[cc]+I2[dd])/n,sd=Math.sqrt(Math.max(0,v2-m*m));
-    const th=m*(1+.18*(sd/128-1));const o=(y*W+xx)*4;const val=g[y*W+xx]>th?255:0;d[o]=d[o+1]=d[o+2]=val}}
+    const th=m*(1+.2*(sd/128-1));const o=(y*W+xx)*4;const val=(g[y*W+xx]>th&&g[y*W+xx]>60)||sd<6?255:0;d[o]=d[o+1]=d[o+2]=val}}
   x.putImageData(im,0,0);return c}
 let TLOAD=null;const loadTess=()=>TLOAD||(TLOAD=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{TLOAD=null;rej()};document.head.appendChild(sc)}));
 async function ocrFis(file,prog){await loadTess();const img=await prepImg(file);const w=await Tesseract.createWorker('tur',1,{logger:m=>{if(m.status==='recognizing text')prog(.15+m.progress*.85);else if(/load|init/.test(m.status||''))prog(.05+(m.progress||0)*.1)}});
-  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const{data}=await w.recognize(img);await w.terminate();return data.text}
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',tessedit_char_whitelist:'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZWXQabcçdefgğhıijklmnoöprsştuüvyzwxq0123456789.,*%:/-+() '});const{data}=await w.recognize(img);await w.terminate();return data.text}
 function fisStart(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)fisRun(f)};inp.click()}
 async function fisRun(file){const d=dialog(`<div class="dlgp"><h3>Fiş okunuyor</h3><p class="mut sm">Fotoğraf telefonda işleniyor, hiçbir yere gönderilmiyor. İlk seferde okuma dosyası indirildiği için biraz sürebilir.</p><div class="meter" style="margin:18px 0 8px"><i id="fsp" style="width:3%"></i></div><div class="mut sm" id="fst">Hazırlanıyor…</div></div>`);
   let txt='';try{txt=await ocrFis(file,v=>{const b=$('#fsp');if(b)b.style.width=Math.round(v*100)+'%';const t=$('#fst');if(t)t.textContent=v<.15?'Okuma dosyası yükleniyor…':'Satırlar okunuyor… %'+Math.round(v*100)})}catch(e){d.innerHTML=`<div class="dlgp"><h3>Fiş okunamadı</h3><p class="mut">İnternet bağlantısı gerekiyor (ilk seferde okuma dosyası indiriliyor). Bağlantını kontrol edip tekrar dene.</p><button data-close>Kapat</button></div>`;return}
   fisReview(parseFis(txt),txt,d)}
 function fisReview(r,txt,d){const it=r.items.map((x,i)=>{const p=matchProd(x.name);let q=0;
-    if(p){if(x.wq&&x.wq.u==='kg'&&p.u!=='adet')q=Math.round(x.wq.q*1000);else{const sz=sizeOf(x.name,p);const n=x.wq&&x.wq.u!=='kg'?x.wq.q:1;q=sz?sz*n:(p.u==='adet'?(p.id==='yumurta'?10:1)*n:0);if(!q){const o=opts(p.id);q=o.length?Math.min(...o.map(x=>x.pkg))*n:(p.u==='adet'?n:500)}}}
+    if(p){if(x.wq&&x.wq.u==='kg'&&p.u!=='adet')q=Math.round(x.wq.q*1000);else{const sz=sizeOf(x.name,p);const n=x.wq&&x.wq.u!=='kg'?x.wq.q:1;q=sz?sz*n:(p.u==='adet'?(p.id==='yumurta'?10:1)*n:0);if(!q){const o=opts(p.id);if(o.length&&x.price>0){const b=o.slice().sort((a,c)=>Math.abs(a.price*n-x.price)-Math.abs(c.price*n-x.price))[0];q=b.pkg*n}else{const ps=o.map(z=>z.pkg).sort((a,c)=>a-c);q=ps.length?ps[ps.length>>1]*n:(p.u==='adet'?n:500)}}}}
     return{...x,i,pid:p?p.id:'',q,on:!!p,exp:p?addD(today(),p.raf):''}});
   const sum=it.reduce((a,x)=>a+x.price,0);
   const draw=()=>{d.innerHTML=`<div class="dlgp fisr"><div class="row" style="align-items:flex-start"><div class="sp"><h3>Fişten okunanlar</h3><p class="mut sm" style="margin:4px 0 0">${r.store?h(r.store)+' · ':''}${it.length} satır · okunan ${tl(sum)}${r.total?' · fiş toplamı '+tl(r.total):''}</p></div><button class="xb" data-close aria-label="Kapat">×</button></div>
