@@ -1,5 +1,5 @@
 // Çevrimdışı çalışma: uygulama dosyaları önbellekte, fiyatlar önce ağdan.
-const C='mutfak-v33';
+const C='mutfak-v34';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','data/products.json','data/recipes.json','data/prices.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
